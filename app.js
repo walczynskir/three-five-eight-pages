@@ -1,0 +1,535 @@
+import { activeTrade, applyAction, computerAction, legalCards, pendingTradeReturn, startMatch, suitOf, suits } from './engine.js?v=0.4.0';
+import { languages, translate } from './locale.js?v=0.4.1';
+import { applyTheme, themes } from './themes.js';
+import { bindSettingsDialog } from './shared-settings.js';
+import { createAvatarEditor } from './shared-player-editor.js';
+import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js';
+
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+const matchKey = 'games-chest-358.match.v1';
+const prefsKey = 'games-chest-358.prefs.v1';
+const progressKey = 'games-chest-358.progress.v1';
+const speeds = { slow: 1000, normal: 610, fast: 310 };
+const courtRanks = { J: 'jack', Q: 'queen', K: 'king' };
+const courtSuits = { '♣': 'clubs', '♦': 'diamonds', '♠': 'spades', '♥': 'hearts' };
+const pipPositions = {
+  2: [2, 14], 3: [2, 8, 14], 4: [1, 3, 13, 15], 5: [1, 3, 8, 13, 15],
+  6: [1, 3, 7, 9, 13, 15], 7: [1, 3, 5, 7, 9, 13, 15], 8: [1, 3, 5, 7, 9, 11, 13, 15],
+  9: [1, 3, 4, 6, 8, 10, 12, 13, 15], 10: [1, 3, 4, 5, 6, 10, 11, 12, 13, 15], A: [8]
+};
+const defaultPrefs = { language: 'pl', theme: 'classic', large: false, contrast: false, speed: 'normal', undoRedo: false, trickHistory: false, names: ['', '', ''] };
+const selection = new Set();
+const pauses = ['trade-summary', 'kitty-summary', 'collect', 'round'];
+const numberFormat = () => new Intl.NumberFormat(prefs.language);
+
+function load(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+}
+function createMatch() {
+  return { id: crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'), game: startMatch(), started: false };
+}
+
+let prefs = { ...defaultPrefs, ...load(prefsKey, {}) };
+if (!languages.includes(prefs.language)) prefs.language = defaultPrefs.language;
+if (!themes.includes(prefs.theme)) prefs.theme = defaultPrefs.theme;
+let progress = load(progressKey, {});
+const { undoHistory: savedHistory, ...savedMatch } = load(matchKey, null) ?? createMatch();
+let match = savedMatch;
+let game = match.game;
+const undoHistory = createUndoHistory(savedHistory);
+const undoButtons = { undo: $('undo'), redo: $('redo') };
+const toolbar = document.querySelector('.game-toolbar');
+let timer;
+let animatedCard;
+let tablePress;
+const t = key => undoRedoText(key, prefs.language) ?? translate(key, prefs.language);
+const format = (key, values) => t(key).replace(/\{(\w+)\}/g, (_, field) => values[field]);
+const defaultName = index => t(['you', 'west', 'east'][index]);
+const name = index => prefs.names[index] || defaultName(index);
+const label = card => prefs.language === 'pl' ? card.replace(/^J/, 'W').replace(/^Q/, 'D') : card;
+const signed = value => value > 0 ? `+${value}` : String(value).replace('-', '−');
+
+function node(tag, value, className) {
+  const element = document.createElement(tag);
+  if (value != null) element.textContent = value;
+  if (className) element.className = className;
+  return element;
+}
+function actionButton(value, handler, className) {
+  const button = node('button', value, className);
+  button.type = 'button';
+  button.onclick = handler;
+  return button;
+}
+function checkSaved(success) {
+  $('save-note').textContent = success ? '' : t('saveMatchError');
+}
+function saveMatch() {
+  return save(matchKey, { ...match, undoHistory: undoHistory.save() }) || save(matchKey, match);
+}
+function changePrefs(changes) {
+  const updated = { ...prefs, ...changes };
+  const saved = save(prefsKey, updated);
+  if (saved) prefs = updated;
+  checkSaved(saved);
+  return saved;
+}
+function record(result) {
+  if (Object.hasOwn(progress, match.id)) return true;
+  const updated = { ...progress, [match.id]: result };
+  const saved = save(progressKey, updated);
+  if (saved) progress = updated;
+  return saved;
+}
+function newMatch() {
+  if (match.started && game.phase !== 'finished' && !record('abandoned')) return checkSaved(false);
+  match = createMatch();
+  game = match.game;
+  undoHistory.clear();
+  checkSaved(saveMatch());
+  selection.clear();
+  $('score').open = false;
+  $('trick-history').open = false;
+  $('trick-history-list').replaceChildren();
+  $('trick-history-empty').hidden = false;
+  render();
+  window.scrollTo(0, 0);
+}
+
+const avatars = createAvatarEditor({
+  storageKey: 'games-chest-358.avatars.v1', playerName: name, defaultName,
+  language: () => prefs.language, translate: t, getName: player => prefs.names[player] ?? '',
+  saveName(player, value) {
+    const names = prefs.names.slice();
+    names[player] = value;
+    return changePrefs({ names });
+  },
+  onOpen: () => clearTimeout(timer), onSave: render, onClose: schedule,
+});
+
+function schedule() {
+  clearTimeout(timer);
+  if (game.turn === 0 || !['trade', 'trump', 'discard', 'play'].includes(game.phase) || document.querySelector('dialog[open]')) return;
+  const position = game;
+  timer = setTimeout(() => {
+    if (game === position && !document.querySelector('dialog[open]')) act(computerAction(position), false);
+  }, speeds[prefs.speed] ?? speeds.normal);
+}
+
+function act(action, human = true) {
+  clearTimeout(timer);
+  animatedCard = action.type === 'play' ? action.card : undefined;
+  const next = applyAction(game, action);
+  if (human) undoHistory.remember(game);
+  game = next;
+  match = { ...match, game, started: true };
+  const saved = saveMatch();
+  const scored = game.phase !== 'finished' || record(game.winner === 0 ? 'win' : 'loss');
+  checkSaved(saved && scored);
+  selection.clear();
+  if (['round', 'finished'].includes(game.phase)) $('score').open = true;
+  if (action.type === 'next') $('score').open = false;
+  render();
+  if (human && ['trade-summary', 'kitty-summary'].includes(game.phase)) {
+    $('table-action').focus({ preventScroll: true });
+  }
+}
+
+function restore(direction) {
+  if (!prefs.undoRedo || game.phase === 'finished') return;
+  const next = undoHistory[direction](game);
+  if (!next) return;
+  clearTimeout(timer);
+  animatedCard = undefined;
+  tablePress = null;
+  game = next;
+  match = { ...match, game };
+  selection.clear();
+  $('score').open = game.phase === 'round';
+  checkSaved(saveMatch());
+  render();
+}
+
+function cardFace(card, button = false) {
+  const face = node(button ? 'button' : 'span', null, 'card');
+  if (button) face.type = 'button';
+  face.dataset.card = card;
+  face.setAttribute('aria-label', label(card));
+  face.append(node('b', label(card).slice(0, -1)), node('span', suitOf(card)));
+  face.classList.toggle('red', ['♦', '♥'].includes(suitOf(card)));
+  return face;
+}
+
+function markTrickWinner(face) {
+  const mark = node('strong', '✓', 'win-mark');
+  mark.setAttribute('aria-hidden', 'true');
+  face.append(mark);
+}
+
+function illustratedCardFace(card) {
+  const face = cardFace(card);
+  face.classList.add('illustrated-face');
+  const suit = suitOf(card);
+  const rank = card.slice(0, -suit.length);
+  const corner = node('span', label(card), 'face-corner');
+  const opposite = node('span', label(card), 'face-corner face-opposite');
+  const artwork = node('span', null, 'face-artwork');
+  if (courtRanks[rank]) {
+    const portrait = node('img');
+    portrait.src = `court/${courtRanks[rank]}-${courtSuits[suit]}.svg`;
+    portrait.alt = '';
+    portrait.draggable = false;
+    artwork.append(portrait);
+  } else {
+    artwork.classList.add('face-pips');
+    artwork.classList.toggle('face-ace', rank === 'A');
+    for (const position of pipPositions[rank]) {
+      const pip = node('span', suit);
+      pip.style.gridArea = `${Math.ceil(position / 3)} / ${(position - 1) % 3 + 1}`;
+      artwork.append(pip);
+    }
+  }
+  for (const part of [corner, artwork, opposite]) part.setAttribute('aria-hidden', 'true');
+  face.replaceChildren(corner, artwork, opposite);
+  return face;
+}
+
+function revealedCards(cards, className) {
+  const row = node('div', null, className);
+  for (const card of cards) {
+    const face = illustratedCardFace(card);
+    face.setAttribute('role', 'img');
+    row.append(face);
+  }
+  return row;
+}
+
+function tradeNotice(other, received, sent, returning = false) {
+  const notice = node('div', null, 'notice trade-notice');
+  notice.style.setProperty('--trade-count', received.length);
+  const heading = node('strong', `${t('received')} · `);
+  heading.append(node('bdi', name(other)));
+  const cards = node('div', null, 'trade-card-details');
+  cards.append(revealedCards(received, 'trade-cards'),
+    node('small', `${t(returning ? 'returning' : 'sent')} · ${sent.map(label).join(' ')}`));
+  notice.append(heading, cards);
+  return notice;
+}
+
+function renderSeats() {
+  $('seats').replaceChildren(...[0, 1, 2].map(player => {
+    const seat = node('div', null, 'seat');
+    seat.dataset.player = player;
+    seat.classList.toggle('current', game.turn === player && ['play', 'collect', 'trade', 'trade-return', 'trump', 'discard'].includes(game.phase));
+    const avatar = node('div', null, 'seat-avatar gc-theme-panel');
+    avatar.append(avatars.button(player));
+    const figure = node('bdi', `${game.leads[player]} / ${game.targets[player]}`, 'quota gc-theme-panel');
+    figure.setAttribute('aria-label', `${t('tricks')} ${game.leads[player]} · ${t('target')} ${game.targets[player]}`);
+    seat.append(avatar, node('bdi', name(player), 'player-name gc-theme-panel'), figure);
+    const count = game.hands[player].length;
+    if (player > 0 && count) {
+      const fan = node('div', null, 'hand-fan');
+      fan.setAttribute('aria-hidden', 'true');
+      const visible = Math.ceil(count / 2);
+      for (let index = 0; index < visible; index++) {
+        const back = node('span', null, 'mini-back');
+        back.style.setProperty('--tilt', `${(index - (visible - 1) / 2) * 5}deg`);
+        fan.append(back);
+      }
+      seat.append(fan);
+    }
+    return seat;
+  }));
+}
+
+function renderTrick() {
+  const pendingReturn = pendingTradeReturn(game);
+  const kittyReveal = game.phase === 'kitty-summary';
+  $('trick').hidden = Boolean(pendingReturn) || (game.notices[0].length > 0 && pauses.includes(game.phase));
+  $('notices').hidden = !$('trick').hidden;
+  $('notices').classList.toggle('kitty-reveal', kittyReveal);
+  $('notices').classList.toggle('trade-reveal', Boolean(pendingReturn) || game.phase === 'trade-summary');
+  $('trick').replaceChildren(...game.trick.map(({ player, card }) => {
+    const face = cardFace(card);
+    face.dataset.player = player;
+    face.setAttribute('aria-label', `${name(player)} · ${label(card)}`);
+    if (game.phase === 'collect' && game.turn === player) {
+      face.classList.add('winning-card');
+      markTrickWinner(face);
+    }
+    face.classList.toggle('arriving', animatedCard === card);
+    return face;
+  }));
+  animatedCard = undefined;
+  if (pendingReturn) {
+    $('notices').replaceChildren(tradeNotice(pendingReturn.from, pendingReturn.offered, pendingReturn.returned, true));
+    return;
+  }
+  $('notices').replaceChildren(...game.notices[0].map(notice => {
+    if (notice.kind === 'trade') return tradeNotice(notice.other, notice.received, notice.sent);
+    const line = node('div', null, 'notice');
+    line.append(node('strong', t(notice.kind === 'kitty' ? 'revealed' : 'kittyReceived')),
+      revealedCards(notice.cards, 'kitty-cards'));
+    return line;
+  }));
+}
+
+function renderHand(focusCard) {
+  const hand = $('hand');
+  const isHuman = game.turn === 0;
+  const choosing = isHuman && ['trade', 'discard'].includes(game.phase);
+  const limit = choosing ? game.phase === 'trade' ? activeTrade(game).count : 4 : 0;
+  const ready = selection.size === limit;
+  const legal = isHuman && game.phase === 'play' ? legalCards(game.hands[0], game.trick) : [];
+  const returning = pendingTradeReturn(game);
+  const received = ['kitty-summary', 'trade-summary'].includes(game.phase) ? game.notices[0].flatMap(notice =>
+    notice.kind === 'own-kitty' ? notice.cards : notice.received ?? []) : [];
+  const cards = game.hands[0];
+  hand.style.setProperty('--gaps', Math.max(1, cards.length - 1));
+  hand.replaceChildren(...cards.map((card, index) => {
+    const face = cardFace(card, true);
+    const offset = cards.length > 1 ? 2 * index / (cards.length - 1) - 1 : 0;
+    face.style.setProperty('--tilt', `${offset * 6}deg`);
+    face.style.setProperty('--drop', `${Math.abs(offset) ** 2 * 5}px`);
+    face.classList.toggle('return-card', returning?.returned.includes(card) ?? false);
+    face.classList.toggle('received-card', received.includes(card));
+    face.disabled = choosing ? ready && !selection.has(card) : !legal.includes(card);
+    if (choosing) face.setAttribute('aria-pressed', String(selection.has(card)));
+    face.onclick = () => {
+      if (!choosing) return act({ type: 'play', card });
+      if (!selection.delete(card)) selection.add(card);
+      renderHand(card);
+    };
+    return face;
+  }));
+  const actions = $('actions');
+  actions.replaceChildren();
+  if (choosing) {
+    const type = game.phase === 'trade' ? 'offer' : 'discard';
+    const button = actionButton(`${t(game.phase)} · ${selection.size}/${limit}`,
+      () => act({ type, cards: [...selection] }), 'primary gc-theme-action');
+    button.disabled = !ready;
+    actions.append(button);
+  } else if (returning) {
+    const button = actionButton(t('returnTrade'), () => act({ type: 'return-trade' }), 'primary gc-theme-action');
+    button.setAttribute('aria-describedby', 'notices');
+    actions.append(button);
+  } else if (isHuman && game.phase === 'trump') {
+    actions.append(...suits.map(suit => {
+      const button = actionButton(suit, () => act({ type: 'trump', suit }), 'suit-choice');
+      button.classList.toggle('red', ['♦', '♥'].includes(suit));
+      button.setAttribute('aria-label', `${t('trump')} ${suit}`);
+      return button;
+    }));
+  } else if (game.phase === 'finished') actions.append(actionButton(t('new'), newMatch, 'primary gc-theme-action'));
+  if (focusCard) [...hand.children].find(button => button.dataset.card === focusCard)?.focus({ preventScroll: true });
+}
+
+function renderHeader() {
+  $('round').textContent = `${t('round')} ${game.round}`;
+  $('dealer').textContent = `${t('dealer')} · ${name(game.dealer)}`;
+  $('trick-index').hidden = !['play', 'collect'].includes(game.phase);
+  $('trick-index').textContent = `${t('trick')} ${game.tricks.length + 1} / 16`;
+  $('trump').replaceChildren();
+  if (game.trump) {
+    const symbol = node('strong', game.trump, ['♦', '♥'].includes(game.trump) ? 'red' : '');
+    $('trump').append(`${t('trump')} `, symbol);
+  }
+  let hint;
+  if (game.phase === 'finished') hint = game.winner === 0 ? t('youWinMatch') : `${t('endMatch')} · ${name(game.winner)}`;
+  else if (game.phase === 'round') hint = t('nextDealHint');
+  else if (game.phase === 'collect') hint = t(game.turn === 0 ? 'takeTrick' : 'giveTrick');
+  else if (game.phase === 'trade-return') hint = t('returnPrompt');
+  else if (game.phase === 'kitty-summary') hint = t('afterKitty');
+  else if (game.phase === 'trade-summary') hint = t('continueGame');
+  else if (game.turn !== 0) hint = `${name(game.turn)} · ${t('thinking')}`;
+  else if (game.phase === 'trump') hint = t('chooseTrump');
+  else if (game.phase === 'discard') hint = t('discardPrompt');
+  else if (game.phase === 'trade') hint = format('tradePrompt', { name: name(activeTrade(game).to) });
+  else hint = t('yourPlay');
+  $('table-prompt').textContent = hint;
+  $('table-action').hidden = !pauses.includes(game.phase);
+  $('table-action').setAttribute('aria-label', hint);
+  if (game.phase === 'kitty-summary' || game.phase === 'trade-summary') $('table-action').setAttribute('aria-describedby', 'notices');
+  else $('table-action').removeAttribute('aria-describedby');
+}
+
+function renderScores() {
+  const table = node('table');
+  const heading = table.createTHead().insertRow();
+  heading.append(...[t('round'), ...[0, 1, 2].map(name)].map(text => {
+    const cell = node('th', text);
+    cell.scope = 'col';
+    return cell;
+  }));
+  const body = table.createTBody();
+  const add = (title, scores) => {
+    const row = body.insertRow();
+    const label = node('th', title);
+    label.scope = 'row';
+    row.append(label, ...scores.map(score => node('td', score)));
+  };
+  add(t('total'), game.scores.map(signed));
+  for (const { round, delta } of game.history.slice().reverse()) add(`${t('round')} ${round}`, delta.map(signed));
+  $('scores').replaceChildren(table);
+  const results = Object.values(progress);
+  const wins = results.filter(result => result === 'win').length;
+  const counts = [[t('matches'), results.filter(result => result !== 'abandoned').length],
+    [t('wins'), wins], [t('losses'), results.length - wins]];
+  $('win-count').textContent = numberFormat().format(wins);
+  $('metrics').replaceChildren(...counts.flatMap(([label, count]) => [node('dt', label), node('dd', numberFormat().format(count))]));
+}
+
+function historyTricks(tricks) {
+  const list = node('ol', null, 'history-tricks');
+  const numbers = numberFormat();
+  for (const [index, trick] of [...tricks.entries()].reverse()) {
+    const row = node('li');
+    const heading = node('p', `${t('trick')} ${numbers.format(index + 1)} · `);
+    if (trick.winner === 0) heading.append(t('youWinTrick'));
+    else heading.append(`${t('trickWinner')} `, node('bdi', name(trick.winner)));
+    const cards = node('ul', null, 'history-cards');
+    for (const { player, card } of trick.cards.slice().sort((a, b) => a.player - b.player)) {
+      const item = node('li', null, player === trick.winner ? 'took-trick' : '');
+      const face = cardFace(card);
+      if (player === trick.winner) markTrickWinner(face);
+      item.append(node('bdi', name(player)), face);
+      cards.append(item);
+    }
+    row.append(heading, cards);
+    list.append(row);
+  }
+  return list;
+}
+
+function renderTrickHistory() {
+  const panel = $('trick-history');
+  panel.hidden = !prefs.trickHistory;
+  if (panel.hidden || !panel.open) return;
+
+  const container = $('trick-history-list');
+  const previous = new Map([...container.children].map(section => [section.dataset.round, section.open]));
+  const previousLatest = container.firstElementChild?.dataset.round;
+  const focusedRound = document.activeElement?.closest('#trick-history-list > details')?.dataset.round;
+  // The last trick of a finished deal is already in both the current deal and the archive.
+  const deals = new Map(game.history.map(({ round, tricks }) => [round, tricks]));
+  if (game.tricks.length) deals.set(game.round, game.tricks);
+  const recorded = [...deals].filter(([, tricks]) => tricks?.length).reverse();
+  const newestChanged = previousLatest !== String(recorded[0]?.[0]);
+  const numbers = numberFormat();
+  const sections = recorded.map(([round, tricks], index) => {
+    const section = node('details');
+    section.dataset.round = round;
+    section.open = newestChanged ? index === 0 : previous.get(String(round)) ?? false;
+    const summary = node('summary', `${t('round')} ${numbers.format(round)}`);
+    section.append(summary);
+    const fill = () => {
+      if (section.open && section.childElementCount === 1) section.append(historyTricks(tricks));
+    };
+    section.addEventListener('toggle', fill);
+    fill();
+    return section;
+  });
+  container.replaceChildren(...sections);
+  if (focusedRound) sections.find(section => section.dataset.round === focusedRound)?.firstElementChild.focus({ preventScroll: true });
+  $('trick-history-empty').hidden = recorded.length > 0;
+}
+
+function fitToolbar() {
+  toolbar.classList.remove('compact-toolbar');
+  const { left, right } = toolbar.getBoundingClientRect();
+  const overflow = [...toolbar.children].some(group => {
+    const bounds = group.getBoundingClientRect();
+    return bounds.left < left - .5 || bounds.right > right + .5;
+  });
+  toolbar.classList.toggle('compact-toolbar', overflow);
+}
+
+function renderFullscreen() {
+  const active = document.body.classList.contains('focus-game');
+  const title = t(active ? 'exitFullscreen' : 'fullscreen');
+  $('fullscreen').setAttribute('aria-pressed', String(active));
+  $('fullscreen').setAttribute('aria-label', title);
+  $('fullscreen-label').textContent = title;
+  fitToolbar();
+}
+
+function render() {
+  root.lang = prefs.language;
+  root.dir = prefs.language === 'ar' ? 'rtl' : 'ltr';
+  applyTheme(root, prefs.theme, prefs.contrast);
+  document.body.classList.toggle('large', prefs.large);
+  for (const element of document.querySelectorAll('[data-copy]')) element.textContent = t(element.dataset.copy);
+  for (const element of document.querySelectorAll('[data-label]')) element.setAttribute('aria-label', t(element.dataset.label));
+  $('language').value = prefs.language;
+  const themeName = { tropics: 'tropic', 'night-sky': 'navy' };
+  $('theme').replaceChildren(...themes.map(theme => new Option(t(themeName[theme] ?? theme), theme)));
+  $('theme').value = prefs.theme;
+  $('speed').value = prefs.speed;
+  $('large').checked = prefs.large;
+  $('undo-redo').checked = prefs.undoRedo;
+  $('trick-history-enabled').checked = prefs.trickHistory;
+  renderUndoButtons(undoButtons, undoHistory, prefs.undoRedo, game.phase === 'finished');
+  $('contrast').setAttribute('aria-pressed', String(prefs.contrast));
+  renderFullscreen();
+  renderHeader();
+  renderSeats();
+  renderTrick();
+  renderHand();
+  renderScores();
+  renderTrickHistory();
+  window.GameVictory?.(game.phase === 'finished' && game.winner === 0, t('youWinMatch'), document.querySelector('.felt'));
+  schedule();
+}
+
+for (const key of ['language', 'theme', 'speed', 'large']) {
+  $(key).onchange = ({ target }) => {
+    changePrefs({ [key]: target.type === 'checkbox' ? target.checked : target.value });
+    render();
+  };
+}
+$('contrast').onclick = () => { changePrefs({ contrast: !prefs.contrast }); render(); };
+$('undo-redo').onchange = ({ target }) => { changePrefs({ undoRedo: target.checked }); render(); };
+$('trick-history-enabled').onchange = ({ target }) => { changePrefs({ trickHistory: target.checked }); render(); };
+$('trick-history').addEventListener('toggle', renderTrickHistory);
+undoButtons.undo.onclick = () => restore('undo');
+undoButtons.redo.onclick = () => restore('redo');
+$('fullscreen').onclick = () => {
+  document.body.classList.toggle('focus-game');
+  window.scrollTo(0, 0);
+  renderFullscreen();
+};
+$('table-action').onpointerdown = () => { tablePress = game; };
+$('table-action').onpointercancel = () => { tablePress = null; };
+$('table-action').onclick = event => {
+  const currentPress = tablePress === game;
+  tablePress = null;
+  if (event.detail !== 0 && !currentPress) return;
+  if (pauses.includes(game.phase)) act({ type: { collect: 'collect', round: 'next' }[game.phase] ?? 'continue' });
+};
+$('new').onclick = () => {
+  if (match.started && game.phase !== 'finished') {
+    $('new-dialog').returnValue = '';
+    $('new-dialog').showModal();
+  } else newMatch();
+};
+$('new-dialog').addEventListener('close', () => {
+  if ($('new-dialog').returnValue === 'start') newMatch();
+});
+const settingsButton = $('settings-button');
+bindSettingsDialog($('settings'), settingsButton);
+for (const [trigger, dialog] of [[settingsButton, $('settings')], [$('help-button'), $('help')], [$('my-progress'), $('progress-dialog')]]) {
+  trigger.onclick = () => { clearTimeout(timer); dialog.showModal(); };
+}
+for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', schedule);
+$('game-picker-button').addEventListener('click', () => clearTimeout(timer));
+const saved = saveMatch();
+const scored = game.phase !== 'finished' || record(game.winner === 0 ? 'win' : 'loss');
+checkSaved(saved && scored);
+if (['round', 'finished'].includes(game.phase)) $('score').open = true;
+new ResizeObserver(fitToolbar).observe(toolbar);
+render();
