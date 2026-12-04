@@ -175,27 +175,18 @@ dialog::backdrop { background: #061a16a0; }
 #new-dialog .actions { justify-content: flex-end; }
 .focus-game :is(.masthead, .game-footer, .game-install), .focus-game #my-progress { display: none; }
 .focus-game main { padding-block-start: env(safe-area-inset-top); }
-.focus-game .game-details:has(> #trick-history:not([hidden])):not(:has(> details[open])) {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 5px;
-}
-.focus-game .game-details > details:not([open]) > summary { overflow-wrap: anywhere; }
-@media (max-width: 430px) {
-  .focus-game .game-details:has(> #trick-history:not([hidden])):not(:has(> details[open])) {
-    grid-template-columns: max-content minmax(0, 1fr);
-  }
-  .focus-game .game-details:has(> #trick-history:not([hidden])):not(:has(> details[open])) > details {
-    padding-inline: 3px;
-    font-size: .86em;
-  }
-}
+.focus-game main:has(#trick-history:not([hidden])) { --history-space: calc(1.35em + 13px); }
+.focus-game .game-details > :is(#score, #trick-history) { padding-block: 3px; }
 @media (orientation: portrait) {
   .focus-game .round-header { grid-template-columns: minmax(0, 1fr) auto; }
   .focus-game #dealer { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .focus-game .table {
     --reserved-height: 254px;
-    block-size: clamp(255px, calc(100dvh - var(--reserved-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 470px);
+    block-size: clamp(
+      calc(255px - var(--history-space, 0px)),
+      calc(100dvh - var(--reserved-height) - var(--history-space, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
+      470px
+    );
   }
   .focus-game .table-shell:has(.actions:not(:empty)) .table { --reserved-height: 306px; }
 }
@@ -208,7 +199,12 @@ dialog::backdrop { background: #061a16a0; }
   .focus-game .suit-choice { inline-size: 44px; padding-inline: 0; }
   .focus-game .hand { grid-template-columns: repeat(min(var(--gaps), 7), minmax(0, 1fr)) var(--card-width); row-gap: 6px; }
   .focus-game .hand .card { rotate: none; translate: none; }
-  .focus-game .table { block-size: max(150px, calc(100dvh - 168px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); }
+  .focus-game .table {
+    block-size: max(
+      calc(150px - var(--history-space, 0px)),
+      calc(100dvh - 155px - var(--history-space, 13px) - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+    );
+  }
   .focus-game .seat:not([data-player="0"]) { top: 5px; width: min(38%, 150px); grid-template: repeat(2, 1fr) / 48px minmax(0, 1fr); }
   .focus-game .seat:not([data-player="0"]) .seat-avatar { grid-row: 1 / span 2; }
   .focus-game .seat:not([data-player="0"]) .player-name { grid-row: 1; align-self: end; }
@@ -230,4 +226,14 @@ dialog::backdrop { background: #061a16a0; }
   .focus-game .trade-notice + .trade-notice { margin: 0; padding: 0; border: 0; }
   .focus-game .trade-card-details { grid-template-columns: minmax(0, 1fr); }
   .focus-game { --card-width: clamp(27px, 5.2vw, 37px); --card-height: calc(var(--card-width) * 1.4); }
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  .focus-game main:has(#trick-history:not([hidden])) {
+    --card-width: clamp(24px, min(5.2vw, 8.6dvh), 37px);
+    --card-height: calc(var(--card-width) * 1.4);
+  }
+  .focus-game main:has(#trick-history:not([hidden])) .hand-panel { padding-block: 0; }
+  .focus-game main:has(#trick-history:not([hidden])) .hand { row-gap: 2px; }
+  .focus-game main:has(#trick-history:not([hidden])) .actions:not(:empty) { margin-block-end: 2px; }
+  .focus-game main:has(#trick-history:not([hidden])) #notices:not([hidden]) { translate: 0 -12px; }
 }
