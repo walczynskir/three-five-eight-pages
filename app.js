@@ -1,5 +1,5 @@
-import { activeTrade, applyAction, computerAction, legalCards, pendingTradeReturn, startMatch, suitOf, suits } from './engine.js?v=0.4.0';
-import { languages, translate } from './locale.js?v=0.4.1';
+import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, pendingTradeReturn, startMatch, suitOf, suits } from './engine.js?v=0.6.0';
+import { languages, translate } from './locale.js?v=0.6.0';
 import { applyTheme, themes } from './themes.js';
 import { bindSettingsDialog } from './shared-settings.js';
 import { createAvatarEditor } from './shared-player-editor.js';
@@ -29,8 +29,8 @@ function load(key, fallback) {
 function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
 }
-function createMatch() {
-  return { id: crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'), game: startMatch(), started: false };
+function createMatch(variant = defaultVariant) {
+  return { id: crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'), game: startMatch(Math.random, variant), started: false };
 }
 
 let prefs = { ...defaultPrefs, ...load(prefsKey, {}) };
@@ -85,9 +85,9 @@ function record(result) {
   if (saved) progress = updated;
   return saved;
 }
-function newMatch() {
+function newMatch(variant) {
   if (match.started && game.phase !== 'finished' && !record('abandoned')) return checkSaved(false);
-  match = createMatch();
+  match = createMatch(variant);
   game = match.game;
   undoHistory.clear();
   checkSaved(saveMatch());
@@ -98,6 +98,15 @@ function newMatch() {
   $('trick-history-empty').hidden = false;
   render();
   window.scrollTo(0, 0);
+}
+
+function openNewMatch() {
+  clearTimeout(timer);
+  const dialog = $('new-dialog');
+  $('replace-match').hidden = !match.started || game.phase === 'finished';
+  dialog.querySelector(`input[value="${game.variant === canadianVariant ? canadianVariant : defaultVariant}"]`).checked = true;
+  dialog.returnValue = '';
+  dialog.showModal();
 }
 
 const avatars = createAvatarEditor({
@@ -288,6 +297,7 @@ function renderHand(focusCard) {
     notice.kind === 'own-kitty' ? notice.cards : notice.received ?? []) : [];
   const cards = game.hands[0];
   hand.style.setProperty('--gaps', Math.max(1, cards.length - 1));
+  hand.classList.toggle('hand-with-kitty', cards.length > 16);
   hand.replaceChildren(...cards.map((card, index) => {
     const face = cardFace(card, true);
     const offset = cards.length > 1 ? 2 * index / (cards.length - 1) - 1 : 0;
@@ -324,13 +334,14 @@ function renderHand(focusCard) {
       return button;
     }));
   } else if (game.phase === 'finished') {
-    hand.append(actionButton(t('new'), newMatch, 'primary gc-theme-action'));
+    hand.append(actionButton(t('new'), openNewMatch, 'primary gc-theme-action'));
   }
   if (focusCard) [...hand.children].find(button => button.dataset.card === focusCard)?.focus({ preventScroll: true });
 }
 
 function renderHeader() {
-  $('round').textContent = `${t('round')} ${game.round}`;
+  const canadian = game.variant === canadianVariant;
+  $('round').textContent = `${t('round')} ${game.round}${canadian ? ' · 9–5–2' : ''}`;
   $('dealer').textContent = `${t('dealer')} · ${name(game.dealer)}`;
   $('trick-index').hidden = !['play', 'collect'].includes(game.phase);
   $('trick-index').textContent = `${t('trick')} ${game.tricks.length + 1} / 16`;
@@ -344,11 +355,11 @@ function renderHeader() {
   else if (game.phase === 'round') hint = t('nextDealHint');
   else if (game.phase === 'collect') hint = t(game.turn === 0 ? 'takeTrick' : 'giveTrick');
   else if (game.phase === 'trade-return') hint = t('returnPrompt');
-  else if (game.phase === 'kitty-summary') hint = t('afterKitty');
+  else if (game.phase === 'kitty-summary') hint = t(canadian ? 'continueGame' : 'afterKitty');
   else if (game.phase === 'trade-summary') hint = t('continueGame');
   else if (game.turn !== 0) hint = `${name(game.turn)} · ${t('thinking')}`;
   else if (game.phase === 'trump') hint = t('chooseTrump');
-  else if (game.phase === 'discard') hint = t('discardPrompt');
+  else if (game.phase === 'discard') hint = t(canadian ? 'discard' : 'discardPrompt');
   else if (game.phase === 'trade') hint = format('tradePrompt', { name: name(activeTrade(game).to) });
   else hint = t('yourPlay');
   $('table-prompt').textContent = hint;
@@ -465,6 +476,9 @@ function render() {
   applyTheme(root, prefs.theme, prefs.contrast);
   document.body.classList.toggle('large', prefs.large);
   for (const element of document.querySelectorAll('[data-copy]')) element.textContent = t(element.dataset.copy);
+  const ruleSuffix = game.variant === canadianVariant ? '952' : '';
+  for (const element of $('help').querySelectorAll('[data-rule]')) element.textContent = t(element.dataset.rule + ruleSuffix);
+  $('rules-source').hash = ruleSuffix;
   for (const element of document.querySelectorAll('[data-label]')) element.setAttribute('aria-label', t(element.dataset.label));
   $('language').value = prefs.language;
   const themeName = { tropics: 'tropic', 'night-sky': 'navy' };
@@ -512,14 +526,9 @@ $('table-action').onclick = event => {
   if (event.detail !== 0 && !currentPress) return;
   if (pauses.includes(game.phase)) act({ type: { collect: 'collect', round: 'next' }[game.phase] ?? 'continue' });
 };
-$('new').onclick = () => {
-  if (match.started && game.phase !== 'finished') {
-    $('new-dialog').returnValue = '';
-    $('new-dialog').showModal();
-  } else newMatch();
-};
+$('new').onclick = openNewMatch;
 $('new-dialog').addEventListener('close', () => {
-  if ($('new-dialog').returnValue === 'start') newMatch();
+  if ($('new-dialog').returnValue === 'start') newMatch($('new-dialog').querySelector('input[name="variant"]:checked').value);
 });
 const settingsButton = $('settings-button');
 bindSettingsDialog($('settings'), settingsButton);

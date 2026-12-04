@@ -6,8 +6,12 @@ const rankOf = card => ranks.indexOf(card.slice(0, -1));
 const nextSeat = player => (player + 1) % 3;
 const sortHand = hand => hand.sort((a, b) => deck.indexOf(a) - deck.indexOf(b));
 
-export function targetsFor(dealer) {
-  return Array.from({ length: 3 }, (_, player) => [8, 5, 3][(player - dealer + 3) % 3]);
+export const defaultVariant = '358';
+export const canadianVariant = '952';
+
+export function targetsFor(dealer, variant = defaultVariant) {
+  const targets = variant === canadianVariant ? [9, 5, 2] : [8, 5, 3];
+  return Array.from({ length: 3 }, (_, player) => targets[(player - dealer + 3) % 3]);
 }
 
 export function makeTrades(delta, targets) {
@@ -25,11 +29,11 @@ export function makeTrades(delta, targets) {
   return [];
 }
 
-export function startMatch(random = Math.random) {
-  return deal({ round: 0, scores: [0, 0, 0], history: [] }, Math.floor(random() * 3), random);
+export function startMatch(random = Math.random, variant = defaultVariant) {
+  return deal({ round: 0, scores: [0, 0, 0], history: [], variant }, Math.floor(random() * 3), random);
 }
 
-function deal({ round, scores, history }, dealer, random) {
+function deal({ round, scores, history, variant = defaultVariant }, dealer, random) {
   const cards = [...deck];
   for (let index = cards.length - 1; index > 0; index--) {
     const other = Math.floor(random() * (index + 1));
@@ -40,10 +44,10 @@ function deal({ round, scores, history }, dealer, random) {
     hands[(dealer + 1 + index) % 3].push(card);
   }
   hands.forEach(sortHand);
-  const targets = targetsFor(dealer);
+  const targets = targetsFor(dealer, variant);
   const trades = makeTrades(history.at(-1)?.delta ?? [0, 0, 0], targets);
   return {
-    round: round + 1, scores, history, dealer, targets, hands, kitty: cards.slice(48),
+    round: round + 1, scores, history, variant, dealer, targets, hands, kitty: cards.slice(48),
     buried: [], trades, offers: [], exchanges: [], notices: [[], [], []], trump: null,
     leads: [0, 0, 0], trick: [], tricks: [], winner: null,
     phase: trades.length ? 'trade' : 'trump', turn: trades[0]?.[0].from ?? dealer,
@@ -129,10 +133,8 @@ export function trickWinner(trick, trump) {
   return trick.reduce((best, play) => strength(play.card, lead, trump) > strength(best.card, lead, trump) ? play : best).player;
 }
 
-function takeKitty(game, discarded) {
+function takeKitty(game) {
   const hand = game.hands[game.dealer];
-  removeCards(hand, discarded);
-  game.buried = discarded.slice();
   for (const { from, to, received } of game.exchanges) {
     if (to !== game.dealer || from !== 0) continue;
     const shown = game.kitty.filter(card => received.some(given =>
@@ -143,13 +145,24 @@ function takeKitty(game, discarded) {
   hand.push(...game.kitty);
   sortHand(hand);
   game.kitty = [];
+}
+
+function beginPlay(game) {
   game.turn = nextSeat(game.dealer);
-  game.phase = game.notices[0].length ? 'kitty-summary' : 'play';
+  game.phase = 'play';
+}
+
+function matchWinner(game) {
+  if (game.variant !== canadianVariant) return game.leads.findIndex(count => count >= 12);
+  const high = Math.max(...game.scores);
+  if (high < 10 || game.scores.filter(score => score === high).length > 1) return -1;
+  return game.scores.indexOf(high);
 }
 
 export function applyAction(game, action, random = Math.random) {
   const { phase, turn, hands } = game;
   const updated = structuredClone(game);
+  const kittyFirst = game.variant === canadianVariant;
   if (phase === 'trade' && action.type === 'offer' && validSelection(hands[turn], action.cards, activeTrade(game).count)) {
     finishTrade(updated, action.cards.slice());
   } else if (phase === 'trade-return' && action.type === 'return-trade') {
@@ -157,12 +170,20 @@ export function applyAction(game, action, random = Math.random) {
     continueTrades(updated);
   } else if (['trade-summary', 'kitty-summary'].includes(phase) && action.type === 'continue') {
     updated.notices[0] = [];
-    updated.phase = phase === 'trade-summary' ? 'trump' : 'play';
+    updated.phase = phase === 'trade-summary' ? 'trump' : kittyFirst ? 'discard' : 'play';
   } else if (phase === 'trump' && action.type === 'trump' && suits.includes(action.suit)) {
     updated.trump = action.suit;
     updated.phase = 'discard';
+    if (kittyFirst) {
+      takeKitty(updated);
+      if (updated.notices[0].length) updated.phase = 'kitty-summary';
+    }
   } else if (phase === 'discard' && action.type === 'discard' && validSelection(hands[turn], action.cards, 4)) {
-    takeKitty(updated, action.cards);
+    removeCards(updated.hands[turn], action.cards);
+    updated.buried = action.cards.slice();
+    if (!kittyFirst) takeKitty(updated);
+    beginPlay(updated);
+    if (updated.notices[0].length) updated.phase = 'kitty-summary';
   } else if (phase === 'play' && action.type === 'play' && legalCards(hands[turn], game.trick).includes(action.card)) {
     removeCards(updated.hands[turn], [action.card]);
     updated.trick.push({ player: turn, card: action.card });
@@ -180,7 +201,7 @@ export function applyAction(game, action, random = Math.random) {
       updated.scores = game.scores.map((score, player) => score + delta[player]);
       updated.history.push({ round: game.round, delta, tricks: updated.tricks, targets: game.targets,
         leads: updated.leads, trump: game.trump });
-      const winner = updated.leads.findIndex(count => count >= 12);
+      const winner = matchWinner(updated);
       updated.winner = winner === -1 ? null : winner;
       updated.phase = winner === -1 ? 'round' : 'finished';
     }

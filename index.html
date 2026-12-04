@@ -12,17 +12,17 @@
   <script defer src="pwa.js"></script>
   <script defer src="game-update.js"></script>
   <script defer src="game-install.js"></script>
-  <link rel="stylesheet" href="shared-palettes.css"><link rel="stylesheet" href="shared-game.css?v=0.5.6">
+  <link rel="stylesheet" href="shared-palettes.css"><link rel="stylesheet" href="shared-game.css?v=0.6.0">
   <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css">
   <link rel="stylesheet" href="shared-undo-redo.css?v=0.2.0">
   <link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css">
   <link rel="stylesheet" href="card-backs.css"><link rel="stylesheet" href="progress-bar.css">
   <link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="shared-victory.css?v=2">
-  <link rel="stylesheet" href="game.css?v=0.5.7"><link rel="stylesheet" href="shared-theme-components.css?v=0.5.6">
+  <link rel="stylesheet" href="game.css?v=0.6.0"><link rel="stylesheet" href="shared-theme-components.css?v=0.5.6">
   <script defer src="shared-footer.js"></script>
   <script defer src="shared-victory.js?v=2"></script>
   <script defer src="games-chest-menu.js" data-game="358"></script>
-  <script type="module" src="app.js?v=0.5.2"></script>
+  <script type="module" src="app.js?v=0.6.0"></script>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="358.games-chest.com,walczynskir.github.io" data-tag="358" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 </head>
 <body class="gc-theme-scene-page">
@@ -75,14 +75,19 @@
   <dialog id="new-dialog" aria-labelledby="new-title">
     <form method="dialog">
       <header class="dialog-heading"><h2 id="new-title" data-copy="new"></h2><button value="cancel" data-label="close">×</button></header>
-      <p data-copy="restart"></p>
+      <fieldset class="match-variants">
+        <legend data-copy="variant"></legend>
+        <label><input type="radio" name="variant" value="358" checked> 3–5–8</label>
+        <label><input type="radio" name="variant" value="952"> 9–5–2</label>
+      </fieldset>
+      <p id="replace-match" data-copy="restart" hidden></p>
       <div class="actions"><button data-copy="cancel" value="cancel" autofocus></button><button class="primary" value="start" data-copy="start"></button></div>
     </form>
   </dialog>
   <dialog id="help" aria-labelledby="help-title">
     <form method="dialog" class="dialog-heading"><h2 id="help-title" data-copy="help"></h2><button data-label="close" autofocus>×</button></form>
-    <p data-copy="rulesDeal"></p><p data-copy="rulesKitty"></p><p data-copy="rulesPlay"></p><p data-copy="rulesTrade"></p>
-    <p data-save-help></p><p><a href="https://www.pagat.com/quotawhist/sergeant.html" target="_blank" rel="noopener noreferrer" data-copy="source"></a></p>
+    <p data-rule="rulesDeal"></p><p data-rule="rulesKitty"></p><p data-rule="rulesPlay"></p><p data-copy="rulesTrade"></p>
+    <p data-save-help></p><p><a id="rules-source" href="https://www.pagat.com/quotawhist/sergeant.html" target="_blank" rel="noopener noreferrer" data-copy="source"></a></p>
   </dialog>
   <dialog id="settings" class="shared-settings" aria-labelledby="settings-title">
     <div class="settings-shell">
@@ -142,7 +147,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.5.7</span>
+    <span id="footer-version" translate="no">v0.6.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
