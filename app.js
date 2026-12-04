@@ -131,7 +131,6 @@ function act(action, human = true) {
   const scored = game.phase !== 'finished' || record(game.winner === 0 ? 'win' : 'loss');
   checkSaved(saved && scored);
   selection.clear();
-  if (['round', 'finished'].includes(game.phase)) $('score').open = true;
   if (action.type === 'next') $('score').open = false;
   render();
   if (human && ['trade-summary', 'kitty-summary'].includes(game.phase)) {
@@ -149,7 +148,6 @@ function restore(direction) {
   game = next;
   match = { ...match, game };
   selection.clear();
-  $('score').open = game.phase === 'round';
   checkSaved(saveMatch());
   render();
 }
@@ -325,7 +323,9 @@ function renderHand(focusCard) {
       button.setAttribute('aria-label', `${t('trump')} ${suit}`);
       return button;
     }));
-  } else if (game.phase === 'finished') actions.append(actionButton(t('new'), newMatch, 'primary gc-theme-action'));
+  } else if (game.phase === 'finished') {
+    hand.append(actionButton(t('new'), newMatch, 'primary gc-theme-action'));
+  }
   if (focusCard) [...hand.children].find(button => button.dataset.card === focusCard)?.focus({ preventScroll: true });
 }
 
@@ -530,6 +530,5 @@ $('game-picker-button').addEventListener('click', () => clearTimeout(timer));
 const saved = saveMatch();
 const scored = game.phase !== 'finished' || record(game.winner === 0 ? 'win' : 'loss');
 checkSaved(saved && scored);
-if (['round', 'finished'].includes(game.phase)) $('score').open = true;
 new ResizeObserver(fitToolbar).observe(toolbar);
 render();

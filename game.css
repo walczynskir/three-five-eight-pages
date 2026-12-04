@@ -142,6 +142,7 @@ button:disabled { opacity: .58; cursor: default; }
 .suit-choice { min-inline-size: 44px; font-size: 1.36rem; line-height: 1.05; }
 .hand { display: grid; direction: ltr; inline-size: min(100% - 4px, calc(var(--gaps) * (var(--card-width) - 7px) + var(--card-width))); margin-inline: auto; grid-template-columns: repeat(var(--gaps), minmax(0, 1fr)) var(--card-width); min-block-size: calc(var(--card-height) + 5px); align-content: center; }
 .hand:has(> :only-child) { inline-size: var(--card-width); grid-template-columns: var(--card-width); }
+.hand:has(> .primary:only-child) { inline-size: 100%; grid-template-columns: minmax(0, 1fr); justify-items: center; }
 .hand .card { min-block-size: 0; rotate: var(--tilt); translate: 0 var(--drop); transform-origin: center bottom; }
 .hand .card:disabled { color: #53584f; background: #e6e3d8; opacity: 1; }
 .hand .card.red:disabled { color: #704650; }
