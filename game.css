@@ -24,7 +24,7 @@ button, summary { cursor: pointer; touch-action: manipulation; }
 button:disabled { opacity: .58; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .primary { font-weight: 700; background: var(--accent); color: var(--palette-primary-ink, white); }
-.masthead, main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
+main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 .masthead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding-block: 10px; }
 .masthead h1 { display: flex; gap: 7px; align-items: center; margin: 0; font: bold clamp(1.3rem, 5vw, 2rem)/1 Georgia, serif; white-space: nowrap; }
 .accessibility, .selectors { display: flex; align-items: center; gap: 7px; }
@@ -51,7 +51,7 @@ button:disabled { opacity: .58; cursor: default; }
   .game-tools:has(.undo-redo-button:not([hidden])) { gap: 0; }
 }
 @media (max-width: 360px) {
-  .masthead, main, .game-footer { width: calc(100% - 12px); }
+  main, .game-footer { width: calc(100% - 12px); }
   .masthead h1 img { inline-size: 27px; block-size: 27px; }
   .accessibility { gap: 3px; }
   #contrast { font-size: .79em; }

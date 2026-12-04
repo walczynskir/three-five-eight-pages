@@ -127,13 +127,16 @@
 /* Keep the scenery continuous around the game and underneath its controls. */
 :root:is([data-scenery="garden"], [data-scenery="tropics"], [data-scenery="beach"], [data-scenery="orange-grove"], [data-scenery="copper"], [data-scenery="night-sky"], [data-scenic-reward]):not([data-theme="contrast"]) .gc-theme-scene-page {
   min-block-size: 100dvh;
-  background: var(--gc-scene-display, none) center / cover no-repeat var(--palette-bg);
+  background: var(--gc-scene-display, none) center / cover no-repeat var(--palette-bg, var(--bg, #eeeee6));
 }
 :root:is([data-scenery="garden"], [data-scenery="tropics"], [data-scenery="beach"], [data-scenery="orange-grove"], [data-scenery="copper"], [data-scenery="night-sky"], [data-scenic-reward]):not([data-theme="contrast"]) .gc-theme-scene-shell {
   background: color-mix(in srgb, var(--paper) 83%, transparent);
 }
 
 :root[data-theme] .gc-theme-header {
+  inline-size: 100%;
+  max-inline-size: 760px;
+  margin-inline: auto;
   background: var(--gc-theme-header-bg);
   color: var(--gc-theme-header-ink);
   border-block-end: var(--gc-theme-header-border);
@@ -180,6 +183,25 @@
   color: var(--gc-theme-panel-ink);
   border-color: var(--gc-theme-panel-line);
 }
+/* Player labels use the same scale as the seats in 3–5–8. */
+.gc-player-name {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+:is(html.larger, body.large) .gc-player-name { font-size: .92rem; }
+.gc-player-value {
+  font-size: .73rem;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
 /* The oval playing surface from Pan, layered over the shared panel palette. */
 .gc-theme-felt {
   position: relative;
