@@ -409,7 +409,8 @@ function historyTricks(tricks) {
 function renderTrickHistory() {
   const panel = $('trick-history');
   panel.hidden = !prefs.trickHistory;
-  if (panel.hidden || !panel.open) return;
+  if (panel.hidden) panel.open = false;
+  if (!panel.open) return;
 
   const container = $('trick-history-list');
   const previous = new Map([...container.children].map(section => [section.dataset.round, section.open]));

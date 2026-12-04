@@ -175,6 +175,21 @@ dialog::backdrop { background: #061a16a0; }
 #new-dialog .actions { justify-content: flex-end; }
 .focus-game :is(.masthead, .game-footer, .game-install), .focus-game #my-progress { display: none; }
 .focus-game main { padding-block-start: env(safe-area-inset-top); }
+.focus-game .game-details:has(> #trick-history:not([hidden])):not(:has(> details[open])) {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 5px;
+}
+.focus-game .game-details > details:not([open]) > summary { overflow-wrap: anywhere; }
+@media (max-width: 430px) {
+  .focus-game .game-details:has(> #trick-history:not([hidden])):not(:has(> details[open])) {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+  .focus-game .game-details:has(> #trick-history:not([hidden])):not(:has(> details[open])) > details {
+    padding-inline: 3px;
+    font-size: .86em;
+  }
+}
 @media (orientation: portrait) {
   .focus-game .round-header { grid-template-columns: minmax(0, 1fr) auto; }
   .focus-game #dealer { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
