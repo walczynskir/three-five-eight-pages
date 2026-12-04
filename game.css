@@ -174,7 +174,10 @@ dialog::backdrop { background: #061a16a0; }
 .dialog-heading h2 { margin: 0; }
 #new-dialog .actions { justify-content: flex-end; }
 .focus-game :is(.masthead, .game-footer, .game-install), .focus-game #my-progress { display: none; }
-.focus-game main { padding-block-start: env(safe-area-inset-top); }
+.focus-game main {
+  display: flow-root;
+  padding-block-start: env(safe-area-inset-top);
+}
 .focus-game main:has(#trick-history:not([hidden])) { --history-space: calc(1.35em + 13px); }
 .focus-game .game-details > :is(#score, #trick-history) { padding-block: 3px; }
 @media (orientation: portrait) {
