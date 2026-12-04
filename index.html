@@ -22,7 +22,10 @@
   <script defer src="shared-footer.js"></script>
   <script defer src="shared-victory.js?v=2"></script>
   <script defer src="games-chest-menu.js" data-game="358"></script>
-  <script type="module" src="app.js?v=0.6.0"></script>
+  <script defer src="preferences-strings.js"></script>
+  <script defer src="shared-preferences.js"></script>
+  <script defer src="shared-progress-backup.js"></script>
+  <script type="module" src="app.js?v=0.7.0"></script>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="358.games-chest.com,walczynskir.github.io" data-tag="358" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 </head>
 <body class="gc-theme-scene-page">
@@ -119,8 +122,30 @@
             <p id="trick-history-note" class="setting-description" data-copy="helpTrickHistory" hidden></p>
           </div>
         </fieldset>
+        <section class="settings-section" aria-labelledby="backup-title">
+          <h3 id="backup-title"></h3>
+          <p class="settings-file-scope" data-copy="backupScope"></p>
+          <div class="settings-backup-actions">
+            <button id="export-preferences" type="button"></button>
+            <button id="import-preferences" type="button"></button>
+          </div>
+          <input id="preferences-file" type="file" accept=".json,application/json" hidden>
+          <p id="preferences-status" role="status"></p>
+        </section>
       </div>
     </div>
+  </dialog>
+  <dialog id="confirm-progress" aria-labelledby="progress-import-title" aria-describedby="progress-import-description progress-import-stats">
+    <form method="dialog">
+      <h2 id="progress-import-title"></h2>
+      <p id="progress-import-description"></p>
+      <p id="progress-import-stats"></p>
+      <p id="progress-import-error" role="alert"></p>
+      <div class="settings-backup-actions">
+        <button data-copy="cancel" autofocus></button>
+        <button id="restore-progress" type="button" class="primary"></button>
+      </div>
+    </form>
   </dialog>
   <dialog id="progress-dialog" class="progress-summary" aria-labelledby="progress-title">
     <form method="dialog" class="dialog-heading"><h2 id="progress-title" data-copy="myProgress"></h2><button data-label="close" autofocus>×</button></form>
@@ -147,7 +172,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.6.0</span>
+    <span id="footer-version" translate="no">v0.7.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

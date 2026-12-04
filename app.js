@@ -1,5 +1,7 @@
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, pendingTradeReturn, startMatch, suitOf, suits } from './engine.js?v=0.6.0';
-import { languages, translate } from './locale.js?v=0.6.0';
+import { languages, translate } from './locale.js?v=0.7.0';
+import { defaultPrefs, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.7.0';
+import { bindBackup } from './backup-ui.js?v=0.7.0';
 import { applyTheme, themes } from './themes.js';
 import { bindSettingsDialog } from './shared-settings.js';
 import { createAvatarEditor } from './shared-player-editor.js';
@@ -18,7 +20,6 @@ const pipPositions = {
   6: [1, 3, 7, 9, 13, 15], 7: [1, 3, 5, 7, 9, 13, 15], 8: [1, 3, 5, 7, 9, 11, 13, 15],
   9: [1, 3, 4, 6, 8, 10, 12, 13, 15], 10: [1, 3, 4, 5, 6, 10, 11, 12, 13, 15], A: [8]
 };
-const defaultPrefs = { language: 'pl', theme: 'classic', large: false, contrast: false, speed: 'normal', undoRedo: false, trickHistory: false, names: ['', '', ''] };
 const selection = new Set();
 const pauses = ['trade-summary', 'kitty-summary', 'collect', 'round'];
 const numberFormat = () => new Intl.NumberFormat(prefs.language);
@@ -33,10 +34,12 @@ function createMatch(variant = defaultVariant) {
   return { id: crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'), game: startMatch(Math.random, variant), started: false };
 }
 
-let prefs = { ...defaultPrefs, ...load(prefsKey, {}) };
+const storedProfile = load(profileKey, {});
+let prefs = { ...defaultPrefs, ...(storedProfile.prefs ?? load(prefsKey, {})) };
 if (!languages.includes(prefs.language)) prefs.language = defaultPrefs.language;
 if (!themes.includes(prefs.theme)) prefs.theme = defaultPrefs.theme;
-let progress = load(progressKey, {});
+const storedResults = storedProfile.results ?? load(progressKey, {});
+let progress = validResults(storedResults) ? storedResults : {};
 const { undoHistory: savedHistory, ...savedMatch } = load(matchKey, null) ?? createMatch();
 let match = savedMatch;
 let game = match.game;
@@ -71,19 +74,23 @@ function checkSaved(success) {
 function saveMatch() {
   return save(matchKey, { ...match, undoHistory: undoHistory.save() }) || save(matchKey, match);
 }
+function saveProfile(settings, results = progress) {
+  const latest = load(profileKey, {});
+  const updatedPrefs = settings ?? latest.prefs ?? prefs;
+  const merged = mergeResults(validResults(latest.results) ? latest.results : progress, results);
+  if (!save(profileKey, { prefs: updatedPrefs, results: merged })) return false;
+  prefs = updatedPrefs;
+  progress = merged;
+  return true;
+}
 function changePrefs(changes) {
-  const updated = { ...prefs, ...changes };
-  const saved = save(prefsKey, updated);
-  if (saved) prefs = updated;
+  const saved = saveProfile({ ...prefs, ...changes });
   checkSaved(saved);
   return saved;
 }
 function record(result) {
   if (Object.hasOwn(progress, match.id)) return true;
-  const updated = { ...progress, [match.id]: result };
-  const saved = save(progressKey, updated);
-  if (saved) progress = updated;
-  return saved;
+  return saveProfile(undefined, { [match.id]: result });
 }
 function newMatch(variant) {
   if (match.started && game.phase !== 'finished' && !record('abandoned')) return checkSaved(false);
@@ -387,12 +394,10 @@ function renderScores() {
   add(t('total'), game.scores.map(signed));
   for (const { round, delta } of game.history.slice().reverse()) add(`${t('round')} ${round}`, delta.map(signed));
   $('scores').replaceChildren(table);
-  const results = Object.values(progress);
-  const wins = results.filter(result => result === 'win').length;
-  const counts = [[t('matches'), results.filter(result => result !== 'abandoned').length],
-    [t('wins'), wins], [t('losses'), results.length - wins]];
-  $('win-count').textContent = numberFormat().format(wins);
-  $('metrics').replaceChildren(...counts.flatMap(([label, count]) => [node('dt', label), node('dd', numberFormat().format(count))]));
+  const counts = progressCounts(progress);
+  $('win-count').textContent = numberFormat().format(counts.wins);
+  $('metrics').replaceChildren(...Object.entries(counts).flatMap(([key, count]) =>
+    [node('dt', t(key)), node('dd', numberFormat().format(count))]));
 }
 
 function historyTricks(tricks) {
@@ -496,6 +501,7 @@ function render() {
   renderTrick();
   renderHand();
   renderScores();
+  renderBackup();
   renderTrickHistory();
   window.GameVictory?.(game.phase === 'finished' && game.winner === 0, t('youWinMatch'), document.querySelector('.felt'));
   schedule();
@@ -532,6 +538,9 @@ $('new-dialog').addEventListener('close', () => {
 });
 const settingsButton = $('settings-button');
 bindSettingsDialog($('settings'), settingsButton);
+const renderBackup = bindBackup({
+  settings: $('settings'), getPrefs: () => prefs, getProgress: () => progress, saveProfile, themes, t, render
+});
 for (const [trigger, dialog] of [[settingsButton, $('settings')], [$('help-button'), $('help')], [$('my-progress'), $('progress-dialog')]]) {
   trigger.onclick = () => { clearTimeout(timer); dialog.showModal(); };
 }
