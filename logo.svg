@@ -1,14 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
   <rect x="3" y="3" width="90" height="90" rx="22" fill="#194838"/>
-  <path d="M8 66 66 8M23 90 90 23" stroke="#81a48c" opacity=".45"/>
-  <g fill="#f7edcf" stroke="#23392f" stroke-width="2">
-    <rect x="14" y="27" width="31" height="45" rx="6" transform="rotate(-13 30 55)"/>
-    <rect x="34" y="21" width="31" height="45" rx="6"/>
-    <rect x="53" y="26" width="31" height="45" rx="6" transform="rotate(12 68 55)"/>
+  <rect x="7" y="7" width="82" height="82" rx="19" fill="none" stroke="#71937e"/>
+  <g stroke="#20392e" stroke-width="1.7" fill="#fbf4df">
+    <rect x="13" y="25" width="32" height="49" rx="5" transform="rotate(-16 29 49)"/>
+    <rect x="51" y="25" width="32" height="49" rx="5" transform="rotate(16 67 49)"/>
+    <rect x="32" y="19" width="32" height="53" rx="5"/>
   </g>
-  <g font-family="Georgia,serif" font-weight="bold" font-size="23" text-anchor="middle">
-    <text x="26" y="57" fill="#1f4738" transform="rotate(-13 30 55)">3</text>
-    <text x="47" y="49" fill="#a2203e">5</text>
-    <text x="68" y="57" fill="#1f4738" transform="rotate(12 68 55)">8</text>
+  <g fill="#a5223c" font-family="Georgia,serif" font-size="17" font-weight="bold" text-anchor="middle">
+    <text x="23" y="45" transform="rotate(-16 29 49)">3</text>
+    <text x="73" y="45" transform="rotate(16 67 49)">8</text>
   </g>
+  <path fill="#a5223c" d="M25 51c-5-5-12 2 0 10 12-8 5-15 0-10Z" transform="rotate(-16 29 49)"/>
+  <path fill="#a5223c" d="m71 49 6 8-6 8-6-8Z" transform="rotate(16 67 49)"/>
+  <text x="48" y="43" fill="#162e25" font-family="Georgia,serif" font-size="23" font-weight="bold" text-anchor="middle">5</text>
+  <path fill="#162e25" d="M48 46c-2 3-10 7-10 12 0 4 5 6 8 3-1 2-1 3-4 5h12c-3-2-3-3-4-5 3 3 8 1 8-3 0-5-8-9-10-12Z"/>
 </svg>

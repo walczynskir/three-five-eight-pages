@@ -63,7 +63,7 @@ button:disabled { opacity: .58; cursor: default; }
 #trick-index { text-align: end; }
 .table {
   position: relative; isolation: isolate; display: grid; grid-template: 1fr / 1fr;
-  justify-items: center; align-items: center; block-size: clamp(290px, 71vw, 430px);
+  justify-items: center; align-items: center; block-size: clamp(330px, 94vw, 430px);
   border: 1px solid var(--line); border-radius: 14px; background: #184a37;
 }
 #table-action { position: absolute; inset: 0; z-index: 1; inline-size: 100%; background: transparent; border: 0; border-radius: inherit; }
@@ -185,7 +185,7 @@ dialog::backdrop { background: #061a16a0; }
     block-size: clamp(
       calc(255px - var(--history-space, 0px)),
       calc(100dvh - var(--reserved-height) - var(--history-space, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
-      470px
+      415px
     );
   }
   .focus-game .table-shell:has(.actions:not(:empty)) .table { --reserved-height: 306px; }

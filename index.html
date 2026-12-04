@@ -6,28 +6,28 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="3–5–8">
-  <link rel="icon" href="logo.svg">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="logo.svg?v=0.5.5">
+  <link rel="manifest" href="manifest.webmanifest?v=0.5.5">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=0.5.5">
   <script defer src="pwa.js"></script>
   <script defer src="game-update.js"></script>
   <script defer src="game-install.js"></script>
-  <link rel="stylesheet" href="shared-palettes.css"><link rel="stylesheet" href="shared-game.css">
+  <link rel="stylesheet" href="shared-palettes.css"><link rel="stylesheet" href="shared-game.css?v=0.5.5">
   <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css">
   <link rel="stylesheet" href="shared-undo-redo.css?v=0.2.0">
   <link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css">
   <link rel="stylesheet" href="card-backs.css"><link rel="stylesheet" href="progress-bar.css">
   <link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="shared-victory.css?v=2">
-  <link rel="stylesheet" href="game.css?v=0.5.3"><link rel="stylesheet" href="shared-theme-components.css?v=0.5.4">
+  <link rel="stylesheet" href="game.css?v=0.5.5"><link rel="stylesheet" href="shared-theme-components.css?v=0.5.5">
   <script defer src="shared-footer.js"></script>
   <script defer src="shared-victory.js?v=2"></script>
   <script defer src="games-chest-menu.js" data-game="358"></script>
   <script type="module" src="app.js?v=0.5.2"></script>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="358.games-chest.com,walczynskir.github.io" data-tag="358" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 </head>
-<body>
+<body class="gc-theme-scene-page">
 <header class="masthead gc-theme-header">
-  <h1><img src="logo.svg" width="36" height="36" alt=""><span data-copy="title"></span></h1>
+  <h1><img src="logo.svg?v=0.5.5" width="36" height="36" alt=""><span data-copy="title"></span></h1>
   <div class="accessibility"><button type="button" id="contrast" data-copy="contrast" aria-pressed="false"></button><label><input type="checkbox" id="large" data-label="large"> A+</label></div>
   <div class="selectors gc-theme-preferences">
     <select id="language" data-label="language"><option value="de" lang="de" translate="no">Deutsch</option><option value="en" lang="en" translate="no">English</option><option value="es" lang="es" translate="no">Español</option><option value="fr" lang="fr" translate="no">Français</option><option value="it" lang="it" translate="no">Italiano</option><option value="pl" lang="pl" translate="no">Polski</option><option value="uk" lang="uk" translate="no">Українська</option><option value="ar" lang="ar" translate="no">العربية</option><option value="hi" lang="hi" translate="no">हिन्दी</option><option value="zh-Hans" lang="zh-Hans" translate="no">简体中文</option></select><select id="theme" data-label="theme"></select>
@@ -50,7 +50,7 @@
       <button id="settings-button" class="shared-settings-button" data-label="settings" aria-haspopup="dialog" aria-controls="settings"></button>
     </div>
   </nav>
-  <section class="table-shell">
+  <section class="table-shell gc-theme-scene-shell">
     <div class="round-header"><strong id="round"></strong><span id="trump"></span><span id="dealer"></span><span id="trick-index" dir="auto" hidden></span></div>
     <section class="table gc-theme-table gc-theme-scene-table" data-label="table">
       <button id="table-action" type="button" hidden></button>
@@ -142,7 +142,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.5.4</span>
+    <span id="footer-version" translate="no">v0.5.5</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
