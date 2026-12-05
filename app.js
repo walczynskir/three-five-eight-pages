@@ -1,8 +1,8 @@
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, pendingTradeReturn, startMatch, suitOf, suits } from './engine.js?v=0.6.0';
-import { languages, translate } from './locale.js?v=0.10.0';
-import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.9.0';
-import { bindBackup } from './backup-ui.js?v=0.9.0';
-import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.9.0';
+import { languages, translate } from './locale.js?v=0.11.0';
+import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.11.0';
+import { bindBackup } from './backup-ui.js?v=0.11.0';
+import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.11.0';
 import { bindSettingsDialog } from './shared-settings.js';
 import { createAvatarEditor } from './shared-player-editor.js';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js';
@@ -549,14 +549,18 @@ $('theme').onchange = event => {
   if (selector.value !== 'gallery') return chooseTheme(selector.value);
   selector.value = prefs.theme;
   clearTimeout(timer);
-  const { matches } = progressCounts(progress);
+  const counts = progressCounts(progress);
   GamesChestThemeGallery.open($('theme-gallery'), {
-    entries: themes.map(id => ({
-      id, label: themeName(id), available: themeAvailable(id), reward: Object.hasOwn(themeRewards, id) ?
-        { goal: themeRewards[id], count: matches, description: GamesChestThemeGallery.completed } : undefined
-    })),
+    entries: themes.map(id => {
+      const rule = themeRewards[id];
+      const reward = rule && {
+        goal: rule.goal, count: counts[rule.metric],
+        description: rule.metric === 'wins' ? t('wins') : GamesChestThemeGallery.completed
+      };
+      return { id, label: themeName(id), available: themeAvailable(id), reward };
+    }),
     featured: featuredThemes, current: prefs.theme, trigger: selector, choose: chooseTheme, onClose: schedule,
-    preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}`, label)
+    preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=0.11.0`, label)
   });
 };
 for (const key of ['language', 'speed', 'large']) {

@@ -1,5 +1,5 @@
 import { languages } from './locale.js?v=0.7.0';
-import { themeRewards } from './themes.js?v=0.9.0';
+import { themeRewards } from './themes.js?v=0.11.0';
 
 
 const boolean = value => typeof value === 'boolean';
@@ -18,8 +18,11 @@ export function validResults(value) {
 }
 
 export function earnedThemes(results, previous = []) {
-  const count = progressCounts(results).matches;
-  return Object.keys(themeRewards).filter(id => previous.includes(id) || count >= themeRewards[id]);
+  const counts = progressCounts(results);
+  return Object.keys(themeRewards).filter(id => {
+    const { goal, metric } = themeRewards[id];
+    return previous.includes(id) || counts[metric] >= goal;
+  });
 }
 
 export const backupSchema = {

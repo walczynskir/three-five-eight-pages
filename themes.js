@@ -1,12 +1,21 @@
-const palettes = { garden: 'sage', herbal: 'sage' };
+const palettes = { garden: 'sage', herbal: 'sage', 'orange-grove': 'tangerine', 'starry-sky': 'night-sky' };
 export const themes = ['classic', 'garden', 'tropics', 'beach', 'porcelain', 'ink', 'ukraine',
-  'herbal', 'studio', 'forma', 'energy', 'tangerine', 'night-sky'];
+  'herbal', 'studio', 'forma', 'energy', 'tangerine', 'night-sky', 'orange-grove', 'copper', 'starry-sky'];
 
-export const themeRewards = { garden: 1, beach: 3, tropics: 5 };
+export const themeRewards = {
+  garden: { goal: 1, metric: 'matches' },
+  beach: { goal: 3, metric: 'matches' },
+  tropics: { goal: 5, metric: 'matches' },
+  'orange-grove': { goal: 3, metric: 'wins' },
+  copper: { goal: 5, metric: 'wins' },
+  'starry-sky': { goal: 10, metric: 'wins' }
+};
 export const featuredThemes = ['classic', 'porcelain', 'ink', 'ukraine'];
 export const paletteForTheme = value => palettes[value] ?? value;
 
 export function applyTheme(root, value, contrast) {
   root.dataset.theme = contrast ? 'contrast' : paletteForTheme(value);
   root.dataset.scenery = contrast ? 'contrast' : value === 'night-sky' ? 'navy' : value;
+  if (!contrast && Object.hasOwn(themeRewards, value)) root.dataset.scenicReward = value;
+  else delete root.dataset.scenicReward;
 }

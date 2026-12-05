@@ -3,33 +3,21 @@
 <head>
   <meta charset="utf-8">
   <title>3–5–8</title>
-  <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.1.0">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.1.1">
   <link rel="stylesheet" href="card-backs.css">
   <link rel="stylesheet" href="game.css?v=0.10.0">
-  <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.1.0">
-  <link rel="stylesheet" href="theme-preview.css">
-  <script type="module" src="theme-preview.js"></script>
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.1.1">
+  <link rel="stylesheet" href="theme-preview.css?v=0.11.0">
+  <script type="module" src="theme-preview.js?v=0.11.0"></script>
 </head>
 <body class="theme-preview">
   <main class="table gc-theme-table gc-theme-scene-table">
-    <div class="seats">
-      <div class="seat" data-player="1">
-        <div class="seat-avatar gc-theme-panel"><img src="avatars/astronaut.png" alt=""></div>
-        <div class="hand-fan"><span class="mini-back"></span><span class="mini-back"></span><span class="mini-back"></span></div>
-      </div>
-      <div class="seat" data-player="2">
-        <div class="seat-avatar gc-theme-panel"><img src="avatars/robot.png" alt=""></div>
-        <div class="hand-fan"><span class="mini-back"></span><span class="mini-back"></span><span class="mini-back"></span></div>
-      </div>
-      <div class="seat current" data-player="0">
-        <div class="seat-avatar gc-theme-panel"><img src="avatars/artist.png" alt=""></div>
-      </div>
-    </div>
     <div class="felt gc-theme-panel gc-theme-felt">
-      <div class="trick">
-        <span class="card red" data-player="1"><b>8</b><span>♥</span></span>
-        <span class="card red" data-player="2"><b>10</b><span>♥</span></span>
-        <span class="card red" data-player="0"><b>A</b><span>♥</span></span>
+      <div class="preview-deck" aria-hidden="true"><span class="mini-back"></span><span class="mini-back"></span></div>
+      <div class="preview-trick">
+        <span class="card red"><b>10</b><span>♥</span></span>
+        <span class="card red"><b>K</b><img src="court/king-hearts.svg" alt=""></span>
+        <span class="card red"><b>A</b><span>♥</span></span>
       </div>
     </div>
   </main>
