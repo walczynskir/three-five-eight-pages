@@ -2,7 +2,7 @@ import { activeTrade, applyAction, canadianVariant, computerAction, defaultVaria
 import { languages, translate } from './locale.js?v=0.10.0';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.9.0';
 import { bindBackup } from './backup-ui.js?v=0.9.0';
-import { applyTheme, featuredThemes, paletteForTheme, themeImages, themeRewards, themes } from './themes.js?v=0.9.0';
+import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.9.0';
 import { bindSettingsDialog } from './shared-settings.js';
 import { createAvatarEditor } from './shared-player-editor.js';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js';
@@ -555,9 +555,8 @@ $('theme').onchange = event => {
       id, label: themeName(id), available: themeAvailable(id), reward: Object.hasOwn(themeRewards, id) ?
         { goal: themeRewards[id], count: matches, description: GamesChestThemeGallery.completed } : undefined
     })),
-    featured: featuredThemes, current: prefs.theme, trigger: selector, choose: chooseTheme,
-    preview: ({ id }) => GamesChestThemeGallery.scene({ palette: paletteForTheme(id), image: themeImages[id],
-      layout: 'cards', items: ['Q♥', '7♣', 'A♦'] })
+    featured: featuredThemes, current: prefs.theme, trigger: selector, choose: chooseTheme, onClose: schedule,
+    preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}`, label)
   });
 };
 for (const key of ['language', 'speed', 'large']) {

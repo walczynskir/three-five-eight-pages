@@ -1,0 +1,12 @@
+.theme-preview-page { --card-width: 90px; }
+.theme-preview {
+  overflow: hidden;
+  padding: 10px 0;
+}
+.theme-preview .table { block-size: calc(100dvh - 20px); }
+.theme-preview .felt { block-size: 68%; }
+.theme-preview .seat[data-player="0"] { bottom: 10px; }
+.theme-preview .seat-avatar img { width: 100%; height: 100%; object-fit: contain; }
+.theme-preview .mini-back:first-child { --tilt: -10deg; }
+.theme-preview .mini-back:last-child { --tilt: 10deg; }
+.theme-preview .card { place-content: center; justify-items: center; font-size: 32px; }
