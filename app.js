@@ -1,8 +1,8 @@
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, pendingTradeReturn, startMatch, suitOf, suits } from './engine.js?v=0.6.0';
 import { languages, translate } from './locale.js?v=0.7.0';
-import { defaultPrefs, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.7.0';
-import { bindBackup } from './backup-ui.js?v=0.7.0';
-import { applyTheme, themes } from './themes.js';
+import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.9.0';
+import { bindBackup } from './backup-ui.js?v=0.9.0';
+import { applyTheme, featuredThemes, paletteForTheme, themeImages, themeRewards, themes } from './themes.js?v=0.9.0';
 import { bindSettingsDialog } from './shared-settings.js';
 import { createAvatarEditor } from './shared-player-editor.js';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js';
@@ -40,6 +40,9 @@ if (!languages.includes(prefs.language)) prefs.language = defaultPrefs.language;
 if (!themes.includes(prefs.theme)) prefs.theme = defaultPrefs.theme;
 const storedResults = storedProfile.results ?? load(progressKey, {});
 let progress = validResults(storedResults) ? storedResults : {};
+let unlockedThemes = earnedThemes(progress, storedProfile.unlockedThemes ?? [prefs.theme]);
+const themeAvailable = id => themes.includes(id) && (!Object.hasOwn(themeRewards, id) || unlockedThemes.includes(id));
+const themeName = id => t(({ tropics: 'tropic', 'night-sky': 'navy' })[id] ?? id);
 const { undoHistory: savedHistory, ...savedMatch } = load(matchKey, null) ?? createMatch();
 let match = savedMatch;
 let game = match.game;
@@ -74,11 +77,13 @@ function checkSaved(success) {
 function saveMatch() {
   return save(matchKey, { ...match, undoHistory: undoHistory.save() }) || save(matchKey, match);
 }
-function saveProfile(settings, results = progress) {
+function saveProfile(settings, results = progress, restoredThemes = []) {
   const latest = load(profileKey, {});
   const updatedPrefs = settings ?? latest.prefs ?? prefs;
   const merged = mergeResults(validResults(latest.results) ? latest.results : progress, results);
-  if (!save(profileKey, { prefs: updatedPrefs, results: merged })) return false;
+  const unlocked = earnedThemes(merged, [...unlockedThemes, ...(latest.unlockedThemes ?? []), ...restoredThemes]);
+  if (!save(profileKey, { prefs: updatedPrefs, results: merged, unlockedThemes: unlocked })) return false;
+  unlockedThemes = unlocked;
   prefs = updatedPrefs;
   progress = merged;
   return true;
@@ -488,8 +493,9 @@ function render() {
   $('rules-source').hash = ruleSuffix;
   for (const element of document.querySelectorAll('[data-label]')) element.setAttribute('aria-label', t(element.dataset.label));
   $('language').value = prefs.language;
-  const themeName = { tropics: 'tropic', 'night-sky': 'navy' };
-  $('theme').replaceChildren(...themes.map(theme => new Option(t(themeName[theme] ?? theme), theme)));
+  const visibleThemes = [...new Set([...featuredThemes, prefs.theme])];
+  $('theme').replaceChildren(...visibleThemes.map(id => new Option(themeName(id), id)),
+    new Option(GamesChestThemeGallery.more, 'gallery'));
   $('theme').value = prefs.theme;
   $('speed').value = prefs.speed;
   $('large').checked = prefs.large;
@@ -509,7 +515,27 @@ function render() {
   schedule();
 }
 
-for (const key of ['language', 'theme', 'speed', 'large']) {
+function chooseTheme(id) {
+  if (themeAvailable(id)) changePrefs({ theme: id });
+  render();
+}
+$('theme').onchange = event => {
+  const selector = event.target;
+  if (selector.value !== 'gallery') return chooseTheme(selector.value);
+  selector.value = prefs.theme;
+  clearTimeout(timer);
+  const { matches } = progressCounts(progress);
+  GamesChestThemeGallery.open($('theme-gallery'), {
+    entries: themes.map(id => ({
+      id, label: themeName(id), available: themeAvailable(id), reward: Object.hasOwn(themeRewards, id) ?
+        { goal: themeRewards[id], count: matches, description: GamesChestThemeGallery.completed } : undefined
+    })),
+    featured: featuredThemes, current: prefs.theme, trigger: selector, choose: chooseTheme,
+    preview: ({ id }) => GamesChestThemeGallery.scene({ palette: paletteForTheme(id), image: themeImages[id],
+      layout: 'cards', items: ['Q♥', '7♣', 'A♦'] })
+  });
+};
+for (const key of ['language', 'speed', 'large']) {
   $(key).onchange = ({ target }) => {
     changePrefs({ [key]: target.type === 'checkbox' ? target.checked : target.value });
     render();
@@ -541,13 +567,14 @@ $('new-dialog').addEventListener('close', () => {
 const settingsButton = $('settings-button');
 bindSettingsDialog($('settings'), settingsButton);
 const renderBackup = bindBackup({
-  settings: $('settings'), getPrefs: () => prefs, getProgress: () => progress, saveProfile, themes, t, render
+  settings: $('settings'), getPrefs: () => prefs, getProgress: () => progress, getUnlocked: () => unlockedThemes, saveProfile, themes, t, render
 });
 for (const [trigger, dialog] of [[settingsButton, $('settings')], [$('help-button'), $('help')], [$('my-progress'), $('progress-dialog')]]) {
   trigger.onclick = () => { clearTimeout(timer); dialog.showModal(); };
 }
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', schedule);
 $('game-picker-button').addEventListener('click', () => clearTimeout(timer));
+if (unlockedThemes.length && !storedProfile.unlockedThemes) saveProfile(prefs);
 const saved = saveMatch();
 const scored = game.phase !== 'finished' || record(game.winner === 0 ? 'win' : 'loss');
 checkSaved(saved && scored);

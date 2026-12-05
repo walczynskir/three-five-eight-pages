@@ -1,4 +1,6 @@
 import { languages } from './locale.js?v=0.7.0';
+import { themeRewards } from './themes.js?v=0.9.0';
+
 
 const boolean = value => typeof value === 'boolean';
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -15,6 +17,11 @@ export function validResults(value) {
     /^[a-z0-9][a-z0-9-]{0,63}$/.test(id) && outcomes.includes(outcome));
 }
 
+export function earnedThemes(results, previous = []) {
+  const count = progressCounts(results).matches;
+  return Object.keys(themeRewards).filter(id => previous.includes(id) || count >= themeRewards[id]);
+}
+
 export const backupSchema = {
   game: '358',
   languages,
@@ -25,8 +32,11 @@ export const backupSchema = {
     names: value => Array.isArray(value) && value.length === 3 &&
       value.every(name => typeof name === 'string' && Array.from(name).length <= 16)
   },
-  validProgress: value => isObject(value) && Object.keys(value).length === 1 &&
-    Object.hasOwn(value, 'results') && validResults(value.results)
+  validProgress: value => isObject(value) && Object.hasOwn(value, 'results') && validResults(value.results) &&
+    Object.keys(value).every(key => ['results', 'unlockedThemes'].includes(key)) &&
+    (!Object.hasOwn(value, 'unlockedThemes') || Array.isArray(value.unlockedThemes) &&
+      value.unlockedThemes.every(id => Object.hasOwn(themeRewards, id)) &&
+      new Set(value.unlockedThemes).size === value.unlockedThemes.length)
 };
 
 export function mergeResults(local, imported) {

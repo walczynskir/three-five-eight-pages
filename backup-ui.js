@@ -1,9 +1,10 @@
-import { backupSchema, mergeResults, progressCounts } from './profile.js?v=0.7.0';
+import { themeRewards } from './themes.js?v=0.9.0';
+import { backupSchema, earnedThemes, mergeResults, progressCounts } from './profile.js?v=0.9.0';
 
-export function bindBackup({ settings, getPrefs, getProgress, saveProfile, themes, t, render }) {
+export function bindBackup({ settings, getPrefs, getProgress, getUnlocked, saveProfile, themes, t, render }) {
   const $ = id => document.getElementById(id);
   const dialog = $('confirm-progress');
-  const errorIndex = { unavailable: 7, invalid: 8, game: 9, version: 10, read: 11, write: 12, export: 13 };
+  const errorIndex = { locked: 6, unavailable: 7, invalid: 8, game: 9, version: 10, read: 11, write: 12, export: 13 };
   const labels = () => progressTransferStrings[getPrefs().language];
   const errors = () => preferencesTransferStrings[getPrefs().language];
   let pending;
@@ -29,7 +30,7 @@ export function bindBackup({ settings, getPrefs, getProgress, saveProfile, theme
 
   $('export-preferences').onclick = () => {
     try {
-      const contents = GamesChestBackup.stringify(getPrefs(), { results: getProgress() }, backupSchema);
+      const contents = GamesChestBackup.stringify(getPrefs(), { results: getProgress(), unlockedThemes: getUnlocked() }, backupSchema);
       const url = URL.createObjectURL(new Blob([contents], { type: 'application/json' }));
       const link = document.createElement('a');
       link.href = url;
@@ -79,9 +80,11 @@ export function bindBackup({ settings, getPrefs, getProgress, saveProfile, theme
   $('restore-progress').onclick = () => {
     if (!pending) return;
     const results = mergeResults(getProgress(), pending.progress.results);
+    const restoredThemes = pending.progress.unlockedThemes ?? [pending.preferences.theme];
+    const unlocked = earnedThemes(results, [...getUnlocked(), ...restoredThemes]);
     const { preferences, skipped } = GamesChestPreferences.resolveTheme(pending.preferences, getPrefs().theme,
-      theme => themes.includes(theme), () => true);
-    if (!saveProfile(preferences, results)) {
+      theme => themes.includes(theme), theme => unlocked.includes(theme) || !Object.hasOwn(themeRewards, theme));
+    if (!saveProfile(preferences, results, unlocked)) {
       $('progress-import-error').textContent = errors()[errorIndex.write];
       return;
     }
