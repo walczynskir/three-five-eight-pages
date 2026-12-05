@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "package": "@games-chest/ui",
+  "version": "0.1.0",
+  "revision": "730e0c47177720fbf2dc3c5282ff71a930b516ca",
+  "game": "three-five-eight",
+  "modules": [
+    "theme",
+    "theme-gallery"
+  ],
+  "files": {
+    "beach.webp": "8c8d880108cc48b19247954b735eaec5c45e875fa2b0db5e867ec5a62f5ac17c",
+    "garden.webp": "ab8054dc6ce251f6faa46d7988d969493fdf5199d19be291b6a0f7e9f01abdd7",
+    "shared-palettes.css": "c63c29cb38e3793fd25b3916da8e94ed8779666ff116017415358371d582e0b4",
+    "shared-theme-components.css": "34974c790623f6d666588712a37a240e76383dbf04f0f74774afd10b960d8915",
+    "shared-theme-gallery.css": "4bcdb73ec281e93c8e1d27b079c2c4082a3e71fc1ee3953f88f708236e73af52",
+    "shared-theme-gallery.js": "1582b5034cb6381b0e87ab1da4ebad15b2aa8e6d660743c96fda19be7515f0be",
+    "tropics.webp": "ab7eb54cb48351db5cd60eb44213585beacb22bb9ca61daca11e06f8f843389b"
+  }
+}
