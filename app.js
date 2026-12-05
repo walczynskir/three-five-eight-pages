@@ -49,6 +49,7 @@ let game = match.game;
 const undoHistory = createUndoHistory(savedHistory);
 const undoButtons = { undo: $('undo'), redo: $('redo') };
 const toolbar = document.querySelector('.game-toolbar');
+const themeButton = $('theme');
 const newMatchButton = $('new');
 const variantButton = $('pick-variant');
 const newMatchDialog = $('new-dialog');
@@ -518,10 +519,9 @@ function render() {
   if (matchInProgress()) newMatchButton.setAttribute('aria-haspopup', 'dialog');
   else newMatchButton.removeAttribute('aria-haspopup');
   $('language').value = prefs.language;
-  const visibleThemes = [...new Set([...featuredThemes, prefs.theme])];
-  $('theme').replaceChildren(...visibleThemes.map(id => new Option(themeName(id), id)),
-    new Option(GamesChestThemeGallery.more, 'gallery'));
-  $('theme').value = prefs.theme;
+  const activeTheme = themeName(prefs.theme);
+  $('current-theme').textContent = activeTheme;
+  themeButton.setAttribute('aria-label', `${t('theme')}: ${activeTheme}`);
   $('speed').value = prefs.speed;
   $('large').checked = prefs.large;
   $('undo-redo').checked = prefs.undoRedo;
@@ -544,10 +544,7 @@ function chooseTheme(id) {
   if (themeAvailable(id)) changePrefs({ theme: id });
   render();
 }
-$('theme').onchange = event => {
-  const selector = event.target;
-  if (selector.value !== 'gallery') return chooseTheme(selector.value);
-  selector.value = prefs.theme;
+themeButton.onclick = () => {
   clearTimeout(timer);
   const counts = progressCounts(progress);
   GamesChestThemeGallery.open($('theme-gallery'), {
@@ -559,8 +556,8 @@ $('theme').onchange = event => {
       };
       return { id, label: themeName(id), available: themeAvailable(id), reward };
     }),
-    featured: featuredThemes, current: prefs.theme, trigger: selector, choose: chooseTheme, onClose: schedule,
-    preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=0.11.0`, label)
+    featured: featuredThemes, current: prefs.theme, trigger: themeButton, choose: chooseTheme,
+    preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=0.11.1`, label)
   });
 };
 for (const key of ['language', 'speed', 'large']) {

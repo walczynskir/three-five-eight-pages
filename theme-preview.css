@@ -1,34 +1,65 @@
-.theme-preview-page { --card-width: 112px; }
+.theme-preview-page { --card-width: 126px; }
 .theme-preview { overflow: hidden; }
 .theme-preview-page[data-theme] .table {
   inline-size: 100%;
   block-size: 100dvh;
   border: 0;
   border-radius: 0;
-  background-position: center 36%;
+  background-position: center;
 }
-.theme-preview .felt {
+.theme-preview-page[data-theme]:not([data-scenic-reward]) .table {
+  background-image: radial-gradient(ellipse at 38% 14%, var(--palette-wash), var(--palette-line));
+}
+.theme-preview-page[data-scenery="garden"] .table { background-position: center 27%; }
+.theme-preview-page[data-scenery="beach"] .table { background-position: center 45%; }
+.theme-preview-page[data-scenery="tropics"] .table { background-size: 150% auto; background-position: 30% 83%; }
+.theme-preview-page[data-scenery="orange-grove"] .table { background-position: center 35%; }
+.theme-preview-page[data-scenery="copper"] .table {
+  background-image: url("vendor/games-chest-ui/copper-portrait.webp");
+  background-position: center top;
+}
+.theme-preview-page[data-scenery="starry-sky"] .table {
+  background-image: url("vendor/games-chest-ui/andromeda-portrait.webp");
+  background-position: center 43%;
+}
+
+.theme-preview-page[data-theme] .felt {
   align-self: end;
-  inline-size: 91%;
-  block-size: 57%;
-  margin: 0 0 16px;
-  box-shadow: inset 0 0 0 7px color-mix(in srgb, var(--gc-theme-panel) 65%, #000), 0 8px 18px #0006;
+  inline-size: 95%;
+  block-size: 82%;
+  margin: 0 0 25px;
+  border: 5px solid color-mix(in srgb, var(--gc-theme-panel) 45%, #151712);
+  border-radius: 38% / 46%;
+  background-image:
+    radial-gradient(ellipse at 41% 14%, #fff3, transparent 70%),
+    repeating-linear-gradient(130deg, #0000 0 4px, #0001 5px 6px);
+  box-shadow: inset 0 0 0 8px #0003, 0 13px 22px #15171255;
 }
-.preview-trick { display: flex; align-items: center; gap: 5px; }
+[data-scenic-reward] .theme-preview .felt {
+  inline-size: 112%;
+  block-size: 61%;
+  margin: 0 0 -33px;
+  border-radius: 46% / 55%;
+}
+.theme-preview .felt::before { inset: 14px; }
+
+.preview-trick { position: relative; display: flex; align-items: center; padding-inline-end: 14px; }
+[data-scenic-reward] .preview-trick { translate: 0 -17px; }
 .preview-trick .card {
   place-content: center;
   justify-items: center;
-  border-width: 2px;
-  border-radius: 9px;
-  font: 700 33px/1 Georgia, serif;
-  box-shadow: 1px 5px 10px #0007;
+  border: 2px solid #d5c9ab;
+  border-radius: 12px;
+  font: 700 46px/1 Georgia, serif;
+  box-shadow: 1px 9px 14px #0006;
 }
-.preview-trick .card b { position: absolute; inset: 9px auto auto 9px; }
-.preview-trick .card span { font-size: 64px; }
-.preview-trick .card img { inline-size: 72px; block-size: 99px; object-fit: contain; margin-block-start: 20px; }
-.preview-trick .card:first-child { rotate: -13deg; translate: 0 5px; }
-.preview-trick .card:nth-child(2) { z-index: 1; rotate: -2deg; translate: 0 -12px; }
-.preview-trick .card:last-child { rotate: 12deg; translate: 0 7px; }
-.preview-deck { position: absolute; inset-inline-start: 11%; inset-block-start: 36%; display: flex; rotate: -11deg; }
-.preview-deck .mini-back { inline-size: 38px; block-size: 53px; }
-.preview-deck .mini-back + .mini-back { margin-inline-start: -29px; translate: 0 -4px; }
+.preview-trick .card + .card { margin-inline-start: -24px; }
+.preview-trick .card b { position: absolute; inset: 10px auto auto 10px; }
+.preview-trick .card span { font-size: 74px; }
+.preview-trick .card img { inline-size: 85px; block-size: 111px; object-fit: contain; margin-block-start: 44px; }
+.preview-trick .card:first-child { rotate: -16deg; translate: 0 12px; }
+.preview-trick .card:nth-child(2) { z-index: 1; rotate: -3deg; translate: 0 -20px; }
+.preview-trick .card:last-child { rotate: 14deg; translate: 0 15px; }
+.preview-deck { position: absolute; inset-inline-end: 14%; inset-block-start: 44%; display: flex; rotate: -16deg; }
+.preview-deck .mini-back { inline-size: 51px; block-size: 71px; box-shadow: 0 4px 6px #0008; }
+.preview-deck .mini-back + .mini-back { margin-inline-start: -43px; translate: 0 -5px; }

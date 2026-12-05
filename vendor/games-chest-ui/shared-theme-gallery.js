@@ -37,8 +37,10 @@
     const rewards = text('ul', '', 'gc-gallery-grid');
     heading.id = dialog.id + '-reward-title';
     rewards.setAttribute('aria-labelledby', heading.id);
-    dialog.replaceChildren(form, ordinary, heading, rewards);
-    const view = { title, close, ordinary, heading, rewards };
+    const body = text('div', '', 'gc-gallery-body');
+    body.append(ordinary, heading, rewards);
+    dialog.replaceChildren(form, body);
+    const view = { title, close, body, ordinary, heading, rewards };
     dialog.addEventListener('close', () => {
       view.ordinary.replaceChildren();
       view.rewards.replaceChildren();
@@ -66,15 +68,17 @@
       const button = text('button', '', 'gc-gallery-tile');
       button.type = 'button';
       button.dataset.themeChoice = entry.id;
-      button.setAttribute('aria-pressed', String(entry.id === current));
-      if (entry.available === false) button.setAttribute('aria-disabled', 'true');
+      const selected = entry.id === current;
+      const isLocked = entry.available === false;
+      button.setAttribute('aria-pressed', String(selected));
+      if (isLocked) button.setAttribute('aria-disabled', 'true');
       const miniature = text('span', '', 'gc-gallery-preview');
       miniature.setAttribute('aria-hidden', 'true');
       miniature.append(preview(entry));
       button.append(miniature, text('strong', entry.label));
-      if (entry.reward) {
+      if (entry.reward && isLocked) {
         const { count, goal, description, extra } = entry.reward;
-        const detail = text('small', entry.available === false ? locked : unlocked, 'gc-gallery-details');
+        const detail = text('small', locked, 'gc-gallery-details');
         if (description) detail.append(text('span', description));
         if (Number.isFinite(count)) {
           detail.append(text('span', number.format(Math.min(count, goal)) + '/' + number.format(goal)));
@@ -86,8 +90,8 @@
         }
         if (extra) detail.append(text('span', extra));
         button.append(detail);
-      } else if (entry.id === current) {
-        button.append(text('small', active, 'gc-gallery-details'));
+      } else if (selected || entry.reward) {
+        button.append(text('small', selected ? active : unlocked, 'gc-gallery-details'));
       }
       button.onclick = () => {
         if (entry.available === false) return;
@@ -101,6 +105,7 @@
     view.rewards.replaceChildren(...rewards.map(tile));
     view.heading.hidden = view.rewards.hidden = !rewards.length;
     dialog.showModal();
+    view.body.scrollTop = 0;
   }
 
   function frame(src, title, sandbox = false) {

@@ -30,7 +30,26 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 .accessibility, .selectors { display: flex; align-items: center; gap: 7px; }
 .accessibility label { white-space: nowrap; }
 .selectors { grid-column: 1 / -1; }
-.selectors select { flex: 1; min-inline-size: 0; }
+.selectors > * { flex: 1; min-inline-size: 0; }
+.selectors #theme {
+  display: flex;
+  align-items: center;
+  gap: .45em;
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--gc-theme-header-line);
+  border-radius: 12px;
+  font-weight: 600;
+  text-align: start;
+}
+#current-theme { overflow-wrap: anywhere; }
+.theme-swatch {
+  flex: 0 0 1.1em;
+  block-size: 1.1em;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: linear-gradient(135deg, var(--gc-theme-panel) 50%, var(--gc-theme-highlight) 50%);
+}
 .game-toolbar, .game-tools { display: flex; align-items: center; gap: 5px; }
 .game-toolbar { justify-content: space-between; margin-block: 7px; }
 .game-toolbar > * { flex-shrink: 0; }
