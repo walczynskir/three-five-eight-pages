@@ -15,6 +15,7 @@ const shared = {
   ukraine: ["Ukraina","Ukraine","Ukraine","Ucrania","Ukraine","Ucraina","Україна","أوكرانيا","यूक्रेन","乌克兰"],
   controls: ["Sterowanie grą","Game controls","Spielsteuerung","Controles del juego","Commandes du jeu","Comandi di gioco","Керування грою","عناصر التحكم باللعبة","खेल के नियंत्रण","游戏控件"],
   new: ["Nowa gra","New game","Neues Spiel","Nueva partida","Nouvelle partie","Nuova partita","Нова партія","مباراة جديدة","नया खेल","新游戏"],
+  pickVariant: ["Wybierz wariant","Choose a variant","Variante wählen","Elegir variante","Choisir une variante","Scegli una variante","Вибрати варіант","اختر نسخة اللعبة","प्रकार चुनें","选择玩法"],
   fullscreen: ["Pełny ekran","Full screen","Vollbild","Pantalla completa","Plein écran","Schermo intero","На весь екран","ملء الشاشة","पूर्ण स्क्रीन","全屏"],
   exitFullscreen: ["Wyjdź z pełnego ekranu","Exit full screen","Vollbild verlassen","Salir de pantalla completa","Quitter le plein écran","Esci da schermo intero","Вийти з повноекранного режиму","الخروج من ملء الشاشة","पूर्ण स्क्रीन से बाहर निकलें","退出全屏"],
   help: ["Jak grać?","How to play","Spielanleitung","Cómo jugar","Règles du jeu","Come si gioca","Як грати?","طريقة اللعب","कैसे खेलें","玩法"],

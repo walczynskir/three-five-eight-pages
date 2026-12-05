@@ -1,5 +1,5 @@
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, pendingTradeReturn, startMatch, suitOf, suits } from './engine.js?v=0.6.0';
-import { languages, translate } from './locale.js?v=0.7.0';
+import { languages, translate } from './locale.js?v=0.10.0';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.9.0';
 import { bindBackup } from './backup-ui.js?v=0.9.0';
 import { applyTheme, featuredThemes, paletteForTheme, themeImages, themeRewards, themes } from './themes.js?v=0.9.0';
@@ -49,6 +49,10 @@ let game = match.game;
 const undoHistory = createUndoHistory(savedHistory);
 const undoButtons = { undo: $('undo'), redo: $('redo') };
 const toolbar = document.querySelector('.game-toolbar');
+const newMatchButton = $('new');
+const variantButton = $('pick-variant');
+const newMatchDialog = $('new-dialog');
+let newMatchOpener;
 let timer;
 let animatedCard;
 let tablePress;
@@ -97,8 +101,14 @@ function record(result) {
   if (Object.hasOwn(progress, match.id)) return true;
   return saveProfile(undefined, { [match.id]: result });
 }
+function matchInProgress() {
+  return match.started && game.phase !== 'finished';
+}
+function currentVariant() {
+  return game.variant === canadianVariant ? canadianVariant : defaultVariant;
+}
 function newMatch(variant) {
-  if (match.started && game.phase !== 'finished' && !record('abandoned')) return checkSaved(false);
+  if (matchInProgress() && !record('abandoned')) return checkSaved(false);
   match = createMatch(variant);
   game = match.game;
   undoHistory.clear();
@@ -112,13 +122,22 @@ function newMatch(variant) {
   window.scrollTo(0, 0);
 }
 
-function openNewMatch() {
+function openNewMatch(opener) {
+  const chooseVariant = opener === variantButton;
+  const inProgress = matchInProgress();
+  if (!chooseVariant && !inProgress) return newMatch(currentVariant());
+
   clearTimeout(timer);
-  const dialog = $('new-dialog');
-  $('replace-match').hidden = !match.started || game.phase === 'finished';
-  dialog.querySelector(`input[value="${game.variant === canadianVariant ? canadianVariant : defaultVariant}"]`).checked = true;
-  dialog.returnValue = '';
-  dialog.showModal();
+  newMatchOpener = opener;
+  $('match-variants').hidden = !chooseVariant;
+  $('replace-match').hidden = !inProgress;
+  if (inProgress) newMatchDialog.setAttribute('aria-describedby', 'replace-match');
+  else newMatchDialog.removeAttribute('aria-describedby');
+  const selected = newMatchDialog.querySelector(`input[value="${currentVariant()}"]`);
+  selected.checked = true;
+  newMatchDialog.querySelector('[autofocus]')?.removeAttribute('autofocus');
+  (chooseVariant ? selected : $('cancel-new-game')).autofocus = true;
+  newMatchDialog.showModal();
 }
 
 const avatars = createAvatarEditor({
@@ -464,13 +483,16 @@ function renderTrickHistory() {
 }
 
 function fitToolbar() {
-  toolbar.classList.remove('compact-toolbar');
+  toolbar.classList.remove('compact-toolbar', 'toolbar-overflow');
   const { left, right } = toolbar.getBoundingClientRect();
-  const overflow = [...toolbar.children].some(group => {
+  const overflows = () => [...toolbar.children].some(group => {
     const bounds = group.getBoundingClientRect();
     return bounds.left < left - .5 || bounds.right > right + .5;
   });
-  toolbar.classList.toggle('compact-toolbar', overflow);
+  if (overflows()) {
+    toolbar.classList.add('compact-toolbar');
+    toolbar.classList.toggle('toolbar-overflow', overflows());
+  }
 }
 
 function renderFullscreen() {
@@ -492,6 +514,9 @@ function render() {
   for (const element of $('help').querySelectorAll('[data-rule]')) element.textContent = t(element.dataset.rule + ruleSuffix);
   $('rules-source').hash = ruleSuffix;
   for (const element of document.querySelectorAll('[data-label]')) element.setAttribute('aria-label', t(element.dataset.label));
+  newMatchButton.setAttribute('aria-label', `${t('new')} (${[...currentVariant()].join('–')})`);
+  if (matchInProgress()) newMatchButton.setAttribute('aria-haspopup', 'dialog');
+  else newMatchButton.removeAttribute('aria-haspopup');
   $('language').value = prefs.language;
   const visibleThemes = [...new Set([...featuredThemes, prefs.theme])];
   $('theme').replaceChildren(...visibleThemes.map(id => new Option(themeName(id), id)),
@@ -560,9 +585,19 @@ $('table-action').onclick = event => {
   if (event.detail !== 0 && !currentPress) return;
   if (pauses.includes(game.phase)) act({ type: { collect: 'collect', round: 'next' }[game.phase] ?? 'continue' });
 };
-$('new').onclick = openNewMatch;
-$('new-dialog').addEventListener('close', () => {
-  if ($('new-dialog').returnValue === 'start') newMatch($('new-dialog').querySelector('input[name="variant"]:checked').value);
+newMatchButton.onclick = () => openNewMatch(newMatchButton);
+variantButton.onclick = () => openNewMatch(variantButton);
+for (const button of newMatchDialog.querySelectorAll('[data-close-new-game]')) {
+  button.onclick = () => newMatchDialog.close();
+}
+newMatchDialog.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  const variant = new FormData(event.currentTarget).get('variant');
+  newMatchDialog.close();
+  newMatch(variant);
+});
+newMatchDialog.addEventListener('close', () => {
+  if (!newMatchDialog.open) newMatchOpener?.focus({ preventScroll: true });
 });
 const settingsButton = $('settings-button');
 bindSettingsDialog($('settings'), settingsButton);
