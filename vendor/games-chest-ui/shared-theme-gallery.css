@@ -1,4 +1,28 @@
 body:has(.gc-theme-gallery[open]) { overflow: hidden; }
+.gc-theme-preferences .gc-theme-trigger {
+  display: flex;
+  align-items: center;
+  gap: .45em;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: .35em .65em;
+  border: 1px solid var(--gc-theme-header-line);
+  border-radius: 12px;
+  background: var(--palette-paper, var(--paper));
+  color: var(--palette-ink, var(--ink));
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.gc-theme-swatch {
+  flex: 0 0 1.1em;
+  block-size: 1.1em;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: linear-gradient(135deg, var(--gc-theme-panel) 50%, var(--gc-theme-highlight) 50%);
+}
 dialog.gc-theme-gallery {
   box-sizing: border-box;
   --gc-gallery-padding: clamp(12px, 3vw, 20px);

@@ -1,5 +1,6 @@
 /* Games supply their theme catalogue, eligibility and previews. */
 (() => {
+  const assetUrl = document.currentScript.src;
   const copy = {
     pl: ['Motywy', 'Więcej motywów…', 'Za osiągnięcia', 'Zamknij', 'Aktywny', 'Zablokowany', 'Odblokowany', 'Ukończone partie'],
     en: ['Themes', 'More themes…', 'Achievement rewards', 'Close', 'Active', 'Locked', 'Unlocked', 'Completed games'],
@@ -119,6 +120,12 @@
     return iframe;
   }
 
+  function tableau({ palette, scenery, rows, label }) {
+    const url = new URL('theme-tableau.html', assetUrl);
+    url.search = new URLSearchParams({ palette, scenery, rows: JSON.stringify(rows), v: new URL(assetUrl).searchParams.get('v') ?? '' });
+    return frame(url.href, label);
+  }
+
   function scene({ palette, image, layout, items, columns }) {
     const sample = text('span', '', 'gc-gallery-sample gc-gallery-' + layout);
     const sheet = [...document.styleSheets].find(sheet => sheet.href?.includes('/shared-palettes.css'));
@@ -137,5 +144,5 @@
     return sample;
   }
 
-  globalThis.GamesChestThemeGallery = { open, frame, scene, get more() { return labels()[1]; }, get completed() { return labels()[7]; } };
+  globalThis.GamesChestThemeGallery = { open, frame, scene, tableau, get more() { return labels()[1]; }, get completed() { return labels()[7]; } };
 })();
