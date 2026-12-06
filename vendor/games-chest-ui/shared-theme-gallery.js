@@ -13,6 +13,43 @@
     hi: ['थीम', 'और थीम…', 'उपलब्धियों के इनाम', 'बंद करें', 'सक्रिय', 'बंद', 'खुली', 'पूरे हुए खेल'],
     zh: ['主题', '更多主题…', '成就奖励', '关闭', '使用中', '未解锁', '已解锁', '已完成的对局']
   };
+  const standardIds = Object.freeze(["classic", "porcelain", "ink", "ukraine", "sage", "studio", "forma", "energy", "tangerine", "navy"]);
+  const pictures = Object.freeze({"garden": "garden.webp", "tropics": "tropics.webp", "beach": "beach.webp", "orange-grove": "orange-grove.webp", "copper": "copper-table.webp", "starry-sky": "starry-sky.webp"});
+  const scenicIds = Object.freeze(Object.keys(pictures));
+  const locales = ['pl', 'en', 'de', 'es', 'fr', 'it', 'uk', 'ar', 'hi', 'zh'];
+  const standardTitles = ['Standardowe', 'Standard', 'Standard', 'Estándar', 'Standard', 'Standard', 'Стандартні', 'قياسية', 'मानक', '标准'];
+  const themeNames = {
+    "classic": "Klasyczny|Classic|Klassisch|Clásico|Classique|Classico|Класичний|كلاسيكي|क्लासिक|经典",
+    "porcelain": "Porcelana|Porcelain|Porzellan|Porcelana|Porcelaine|Porcellana|Порцеляна|الخزف|चीनी मिट्टी|瓷器",
+    "ink": "Atrament i papier|Ink & Paper|Tinte und Papier|Tinta y papel|Encre et papier|Inchiostro e carta|Чорнило й папір|حبر وورق|स्याही और कागज़|墨与纸",
+    "ukraine": "Ukraina|Ukraine|Ukraine|Ucrania|Ukraine|Ucraina|Україна|أوكرانيا|यूक्रेन|乌克兰",
+    "sage": "Szałwia|Sage|Salbei|Salvia|Sauge|Salvia|Шавлія|الميرمية|सेज|鼠尾草",
+    "studio": "Pracownia|Studio|Atelier|Taller|Atelier|Studio|Майстерня|المرسم|स्टूडियो|工作室",
+    "forma": "Forma|Forma|Form|Forma|Forme|Forma|Форма|الشكل|आकार|形态",
+    "energy": "Energia|Energy|Energie|Energía|Énergie|Energia|Енергія|الطاقة|ऊर्जा|活力",
+    "tangerine": "Mandarynka|Tangerine|Mandarine|Mandarina|Mandarine|Mandarino|Мандарин|يوسفي|कीनू|橘色",
+    "navy": "Granat|Navy|Dunkelblau|Azul marino|Bleu marine|Blu notte|Темно-синій|كحلي|गहरा नीला|海军蓝",
+    "garden": "Ogród|Garden|Garten|Jardín|Jardin|Giardino|Сад|حديقة|बगीचा|花园",
+    "tropics": "Tropiki|Tropics|Tropen|Trópico|Tropiques|Tropici|Тропіки|المناطق الاستوائية|उष्णकटिबंध|热带",
+    "beach": "Plaża|Beach|Strand|Playa|Plage|Spiaggia|Пляж|شاطئ|समुद्र तट|海滩",
+    "orange-grove": "Pomarańczowy gaj|Orange Grove|Orangenhain|Naranjal|Orangeraie|Aranceto|Апельсиновий гай|بستان البرتقال|संतरे का बाग|橙园",
+    "copper": "Miedź i patyna|Copper & Patina|Kupfer und Patina|Cobre y pátina|Cuivre et patine|Rame e patina|Мідь і патина|النحاس والزنجار|तांबा और हरितिमा|铜与铜绿",
+    "starry-sky": "Nocne niebo|Starry Sky|Nachthimmel|Cielo nocturno|Ciel nocturne|Cielo notturno|Нічне небо|سماء الليل|रात का आसमान|夜空",
+  };
+  const localeIndex = () => Math.max(0, locales.indexOf(document.documentElement.lang.split('-')[0] || 'en'));
+  const catalogue = Object.freeze({
+    standardIds, scenicIds, pictures,
+    name: id => themeNames[id]?.split('|')[localeIndex()] ?? id,
+    palette: id => ({ navy: 'night-sky', garden: 'sage', 'orange-grove': 'tangerine', 'starry-sky': 'night-sky' })[id] ?? id
+  });
+
+  function catalogueSlot(entry, entries) {
+    if (entry.id === 'herbal') return 'sage';
+    if (entry.id === 'sage' && !entries.some(theme => theme.id === 'classic')) return 'classic';
+    if (entry.id === 'night-sky') return entry.reward ? 'starry-sky' : 'navy';
+    return entry.id;
+  }
+
   const labels = () => copy[document.documentElement.lang.split('-')[0]] ?? copy.en;
   const text = (tag, value, className) => {
     const element = document.createElement(tag);
@@ -33,15 +70,18 @@
     const form = text('form', '', 'gc-gallery-header');
     form.method = 'dialog';
     form.append(title, close);
+    const standardHeading = text('h3', '', 'gc-gallery-standard-heading');
+    standardHeading.id = dialog.id + '-standard-title';
     const ordinary = text('ul', '', 'gc-gallery-grid');
+    ordinary.setAttribute('aria-labelledby', standardHeading.id);
     const heading = text('h3');
     const rewards = text('ul', '', 'gc-gallery-grid');
     heading.id = dialog.id + '-reward-title';
     rewards.setAttribute('aria-labelledby', heading.id);
     const body = text('div', '', 'gc-gallery-body');
-    body.append(ordinary, heading, rewards);
+    body.append(standardHeading, ordinary, heading, rewards);
     dialog.replaceChildren(form, body);
-    const view = { title, close, body, ordinary, heading, rewards };
+    const view = { title, close, body, standardHeading, ordinary, heading, rewards };
     dialog.addEventListener('close', () => {
       view.ordinary.replaceChildren();
       view.rewards.replaceChildren();
@@ -60,15 +100,24 @@
     const number = new Intl.NumberFormat(document.documentElement.lang || 'en');
     view.title.textContent = title;
     view.heading.textContent = rewardTitle;
+    view.standardHeading.textContent = standardTitles[localeIndex()];
     view.close.setAttribute('aria-label', close);
     const ordinary = new Map(entries.filter(entry => !entry.reward).map(entry => [entry.id, entry]));
-    const ordered = [...new Set([...featured, ...ordinary.keys()])].filter(id => ordinary.has(id));
-    const rewards = entries.filter(entry => entry.reward).sort((a, b) => a.reward.goal - b.reward.goal);
+    const standard = new Map([...ordinary.values()].map(entry => [catalogueSlot(entry, entries), entry]));
+    const earned = new Map(entries.filter(entry => entry.reward).map(entry => [catalogueSlot(entry, entries), entry]));
+    const fullStandard = standardIds.every(id => standard.has(id));
+    const fullScenic = scenicIds.every(id => earned.has(id));
+    const ordered = fullStandard ? standardIds.map(id => standard.get(id)) :
+      [...new Set([...featured, ...ordinary.keys()])].filter(id => ordinary.has(id)).map(id => ordinary.get(id));
+    const rewards = fullScenic ? scenicIds.map(id => earned.get(id)) :
+      entries.filter(entry => entry.reward).sort((a, b) => a.reward.goal - b.reward.goal);
     const tile = entry => {
       const row = text('li');
       const button = text('button', '', 'gc-gallery-tile');
       button.type = 'button';
       button.dataset.themeChoice = entry.id;
+      const slot = catalogueSlot(entry, entries);
+      button.dataset.themeSlot = slot;
       const selected = entry.id === current;
       const isLocked = entry.available === false;
       button.setAttribute('aria-pressed', String(selected));
@@ -76,7 +125,7 @@
       const miniature = text('span', '', 'gc-gallery-preview');
       miniature.setAttribute('aria-hidden', 'true');
       miniature.append(preview(entry));
-      button.append(miniature, text('strong', entry.label));
+      button.append(miniature, text('strong', (entry.reward ? fullScenic : fullStandard) ? catalogue.name(slot) : entry.label));
       if (entry.reward && isLocked) {
         const { count, goal, description, extra } = entry.reward;
         const detail = text('small', locked, 'gc-gallery-details');
@@ -102,7 +151,7 @@
       row.append(button);
       return row;
     };
-    view.ordinary.replaceChildren(...ordered.map(id => tile(ordinary.get(id))));
+    view.ordinary.replaceChildren(...ordered.map(tile));
     view.rewards.replaceChildren(...rewards.map(tile));
     view.heading.hidden = view.rewards.hidden = !rewards.length;
     dialog.showModal();
@@ -144,5 +193,5 @@
     return sample;
   }
 
-  globalThis.GamesChestThemeGallery = { open, frame, scene, tableau, get more() { return labels()[1]; }, get completed() { return labels()[7]; } };
+  globalThis.GamesChestThemeGallery = { open, frame, scene, tableau, catalogue, get more() { return labels()[1]; }, get completed() { return labels()[7]; } };
 })();

@@ -11,17 +11,22 @@ body:has(.gc-theme-gallery[open]) { overflow: hidden; }
   border-radius: 12px;
   background: var(--palette-paper, var(--paper));
   color: var(--palette-ink, var(--ink));
-  font: inherit;
+  font-family: inherit;
   font-weight: 600;
+  line-height: 1.2;
   text-align: start;
   overflow-wrap: anywhere;
 }
 .gc-theme-swatch {
-  flex: 0 0 1.1em;
-  block-size: 1.1em;
+  flex: none;
+  inline-size: max(18px, 1.3em);
+  aspect-ratio: 1;
   border: 1px solid currentColor;
   border-radius: 4px;
   background: linear-gradient(135deg, var(--gc-theme-panel) 50%, var(--gc-theme-highlight) 50%);
+}
+:root[data-theme="beach"] .gc-theme-swatch {
+  background-image: linear-gradient(135deg, var(--card-back-color, #127272) 50%, #e3bf91 50%);
 }
 dialog.gc-theme-gallery {
   box-sizing: border-box;
@@ -56,6 +61,7 @@ dialog.gc-theme-gallery[open] { display: grid; grid-template-rows: auto minmax(0
 }
 .gc-theme-gallery :is(h2,h3) { margin: 0; }
 .gc-theme-gallery h3 { margin-block: 20px 10px; }
+.gc-theme-gallery .gc-gallery-standard-heading { margin-block-start: 0; }
 .gc-gallery-header button { min-width: 44px; min-height: 44px; }
 .gc-gallery-grid {
   display: grid;
