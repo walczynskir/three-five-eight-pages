@@ -57,6 +57,24 @@
     if (className) element.className = className;
     return element;
   };
+  function mountTrigger(button, { dialog, open }) {
+    const swatch = text('span', '', 'gc-theme-swatch');
+    swatch.setAttribute('aria-hidden', 'true');
+    const name = text('span', '', 'gc-theme-trigger-name');
+    button.classList.add('gc-theme-trigger');
+    button.type = 'button';
+    button.translate = false;
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-controls', dialog.id);
+    button.replaceChildren(swatch, name);
+    button.addEventListener('click', open);
+    return (label, description) => {
+      if (name.textContent !== label) name.textContent = label;
+      const accessible = description ? description + ' · ' + label : label;
+      if (button.getAttribute('aria-label') !== accessible) button.setAttribute('aria-label', accessible);
+    };
+  }
+
   const mounted = new WeakMap();
 
   function mount(dialog) {
@@ -182,7 +200,10 @@
       const rule = [...(sheet?.cssRules ?? [])].find(rule => rule.selectorText === ':root[data-theme="' + palette + '"]');
       if (rule) sample.style.cssText = rule.style.cssText;
     } catch { /* Local file previews can still display the sample. */ }
-    if (image) sample.style.backgroundImage = 'url("' + image + '")';
+    if (image) {
+      const source = Object.values(pictures).includes(image) ? new URL(image, assetUrl).href : image;
+      sample.style.backgroundImage = 'url("' + source + '")';
+    }
     if (columns) sample.style.setProperty('--columns', columns);
     for (const value of items) {
       const item = text('span', typeof value === 'string' ? value : '');
@@ -193,5 +214,5 @@
     return sample;
   }
 
-  globalThis.GamesChestThemeGallery = { open, frame, scene, tableau, catalogue, get more() { return labels()[1]; }, get completed() { return labels()[7]; } };
+  globalThis.GamesChestThemeGallery = { open, mountTrigger, frame, scene, tableau, catalogue, get more() { return labels()[1]; }, get completed() { return labels()[7]; } };
 })();

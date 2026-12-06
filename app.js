@@ -519,9 +519,7 @@ function render() {
   if (matchInProgress()) newMatchButton.setAttribute('aria-haspopup', 'dialog');
   else newMatchButton.removeAttribute('aria-haspopup');
   $('language').value = prefs.language;
-  const activeTheme = themeName(prefs.theme);
-  $('current-theme').textContent = activeTheme;
-  themeButton.setAttribute('aria-label', `${t('theme')}: ${activeTheme}`);
+  updateThemeTrigger(themeName(prefs.theme), t('theme'));
   $('speed').value = prefs.speed;
   $('large').checked = prefs.large;
   $('undo-redo').checked = prefs.undoRedo;
@@ -544,7 +542,8 @@ function chooseTheme(id) {
   if (themeAvailable(id)) changePrefs({ theme: id });
   render();
 }
-themeButton.onclick = () => {
+const updateThemeTrigger = GamesChestThemeGallery.mountTrigger(themeButton, { dialog: $('theme-gallery'), open: openGallery });
+function openGallery() {
   clearTimeout(timer);
   const counts = progressCounts(progress);
   GamesChestThemeGallery.open($('theme-gallery'), {
@@ -559,7 +558,7 @@ themeButton.onclick = () => {
     featured: featuredThemes, current: prefs.theme, trigger: themeButton, choose: chooseTheme,
     preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=0.11.1`, label)
   });
-};
+}
 for (const key of ['language', 'speed', 'large']) {
   $(key).onchange = ({ target }) => {
     changePrefs({ [key]: target.type === 'checkbox' ? target.checked : target.value });
