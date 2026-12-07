@@ -15,13 +15,13 @@
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.12.2"><link rel="stylesheet" href="shared-game.css?v=0.6.0">
   <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css">
   <link rel="stylesheet" href="shared-undo-redo.css?v=0.2.0">
-  <link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css">
+  <link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css?v=0.14.3">
   <link rel="stylesheet" href="card-backs.css"><link rel="stylesheet" href="progress-bar.css?v=0.13.5">
   <link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="shared-victory.css?v=2">
   <link rel="stylesheet" href="game.css?v=0.14.0"><link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.10.3">
   <link rel="stylesheet" href="vendor/games-chest-ui/new-game-button.css?v=0.9.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/game-toolbar.css?v=0.12.1">
-  <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.12.0">
+  <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.12.3">
   <script defer src="shared-footer.js"></script>
   <script defer src="shared-victory.js?v=2"></script>
   <script defer src="games-chest-menu.js" data-game="358"></script>
@@ -38,7 +38,8 @@
 <script src="vendor/games-chest-ui/shared-theme-gallery.js?v=0.10.8"></script>
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-gallery.css?v=0.10.9">
 <link rel="stylesheet" href="vendor/games-chest-ui/contrast-control.css?v=0.10.2">
-<link rel="stylesheet" href="vendor/games-chest-ui/classic-control-borders.css?v=0.12.2">
+<link rel="stylesheet" href="vendor/games-chest-ui/classic-control-borders.css?v=0.12.3">
+<link rel="stylesheet" href="vendor/games-chest-ui/dialog-buttons.css?v=0.12.3">
 </head>
 <body class="gc-theme-scene-page">
 <header class="masthead gc-theme-header">
@@ -108,20 +109,20 @@
     </form>
   </dialog>
   <dialog id="help" aria-labelledby="help-title">
-    <form method="dialog" class="dialog-heading"><h2 id="help-title" data-copy="help"></h2><button data-label="close" autofocus>×</button></form>
+    <form method="dialog" class="dialog-heading"><h2 id="help-title" data-copy="help"></h2><button data-label="close" autofocus class="gc-dialog-button gc-dialog-close">×</button></form>
     <p data-rule="rulesDeal"></p><p data-rule="rulesKitty"></p><p data-rule="rulesPlay"></p><p data-copy="rulesTrade"></p>
     <p data-save-help></p><p><a id="rules-source" href="https://www.pagat.com/quotawhist/sergeant.html" target="_blank" rel="noopener noreferrer" data-copy="source"></a></p>
   </dialog>
   <dialog id="settings" class="shared-settings" aria-labelledby="settings-title">
     <div class="settings-shell">
-      <header class="settings-header"><div class="settings-heading"><h2 id="settings-title" data-copy="settings"></h2><button class="settings-close" type="button" data-label="close" autofocus>×</button></div></header>
+      <header class="settings-header"><div class="settings-heading"><h2 id="settings-title" data-copy="settings"></h2><button class="settings-close gc-dialog-button gc-dialog-close" type="button" data-label="close" autofocus>×</button></div></header>
       <div class="settings-body">
         <fieldset class="settings-section"><legend data-copy="rules"></legend>
           <div class="setting-item">
             <div class="setting-row">
               <label for="speed"><span class="setting-caption"><span data-copy="speed"></span><small class="setting-timing" data-copy="immediate"></small></span></label>
               <select id="speed"><option value="slow" data-copy="slow"></option><option value="normal" data-copy="normal"></option><option value="fast" data-copy="fast"></option></select>
-              <button type="button" class="setting-info" aria-controls="speed-note" aria-expanded="false" data-label="info">ⓘ</button>
+              <button type="button" class="setting-info gc-dialog-button" aria-controls="speed-note" aria-expanded="false" data-label="info">ⓘ</button>
             </div>
             <p id="speed-note" class="setting-description" data-copy="speedDetail" hidden></p>
           </div>
@@ -130,14 +131,14 @@
           <div class="setting-item">
             <div class="setting-row">
               <label for="undo-redo"><input id="undo-redo" type="checkbox"><span class="setting-caption"><span data-copy="undoRedo"></span><small class="setting-timing" data-copy="immediate"></small></span></label>
-              <button type="button" class="setting-info" aria-controls="undo-redo-note" aria-expanded="false" data-label="info">ⓘ</button>
+              <button type="button" class="setting-info gc-dialog-button" aria-controls="undo-redo-note" aria-expanded="false" data-label="info">ⓘ</button>
             </div>
             <p id="undo-redo-note" class="setting-description" data-copy="helpUndo" hidden></p>
           </div>
           <div class="setting-item">
             <div class="setting-row">
               <label for="trick-history-enabled"><input id="trick-history-enabled" type="checkbox"><span class="setting-caption"><span data-copy="trickHistory"></span><small class="setting-timing" data-copy="immediate"></small></span></label>
-              <button type="button" class="setting-info" aria-controls="trick-history-note" aria-expanded="false" data-label="info">ⓘ</button>
+              <button type="button" class="setting-info gc-dialog-button" aria-controls="trick-history-note" aria-expanded="false" data-label="info">ⓘ</button>
             </div>
             <p id="trick-history-note" class="setting-description" data-copy="helpTrickHistory" hidden></p>
           </div>
@@ -146,8 +147,8 @@
           <h3 id="backup-title"></h3>
           <p class="settings-file-scope" data-copy="backupScope"></p>
           <div class="settings-backup-actions">
-            <button id="export-preferences" type="button"></button>
-            <button id="import-preferences" type="button"></button>
+            <button id="export-preferences" type="button" class="gc-dialog-button"></button>
+            <button id="import-preferences" type="button" class="gc-dialog-button"></button>
           </div>
           <input id="preferences-file" type="file" accept=".json,application/json" hidden>
           <p id="preferences-status" role="status"></p>
@@ -162,19 +163,19 @@
       <p id="progress-import-stats"></p>
       <p id="progress-import-error" role="alert"></p>
       <div class="settings-backup-actions">
-        <button data-copy="cancel" autofocus></button>
-        <button id="restore-progress" type="button" class="primary"></button>
+        <button data-copy="cancel" autofocus class="gc-dialog-button"></button>
+        <button id="restore-progress" type="button" class="primary gc-dialog-button"></button>
       </div>
     </form>
   </dialog>
   <dialog id="progress-dialog" class="progress-summary" aria-labelledby="progress-title">
-    <form method="dialog" class="dialog-heading"><h2 id="progress-title" data-copy="myProgress"></h2><button data-label="close" autofocus>×</button></form>
+    <form method="dialog" class="dialog-heading"><h2 id="progress-title" data-copy="myProgress"></h2><button data-label="close" autofocus class="gc-dialog-button gc-dialog-close">×</button></form>
     <dl id="metrics"></dl>
   </dialog>
 <dialog id="game-picker" aria-labelledby="game-picker-title" translate="no">
   <div class="game-picker-header">
     <h2 id="game-picker-title">Inne gry</h2>
-    <form method="dialog"><button id="game-picker-close" type="submit" aria-label="Zamknij" autofocus>×</button></form>
+    <form method="dialog"><button id="game-picker-close" type="submit" aria-label="Zamknij" autofocus class="gc-dialog-button gc-dialog-close">×</button></form>
   </div>
   <ul id="game-picker-list" aria-labelledby="game-picker-title"></ul>
   <a class="all-games game-picker-link" href="https://games-chest.com/">Wszystkie gry</a>
@@ -192,7 +193,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.14.2</span>
+    <span id="footer-version" translate="no">v0.14.3</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
