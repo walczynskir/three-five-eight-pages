@@ -1,10 +1,11 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.7.0",
-  "revision": "0d7d0b57834a81ff2411527ee5f346b1c26cbf32",
+  "version": "0.8.0",
+  "revision": "2869ec01f0e8ec7ae2ac0498d2f8be872294f3ac",
   "game": "three-five-eight",
   "modules": [
+    "new-game-button",
     "theme",
     "theme-gallery"
   ],
@@ -20,6 +21,8 @@
     "shared-theme-gallery.css": "e4b2b91d51b74555921248d4bf47b1040c8273cc0df36efa2e0bcae7cd33f2be",
     "shared-theme-gallery.js": "d46f0717c8b83f1d8e8d87673655a34907babc721009b7d116b209f0edc779b5",
     "starry-sky.webp": "0e31bc4e08c29552ec0a8ad38c415de644986e1058dc320c860e094df352792f",
-    "tropics.webp": "ab7eb54cb48351db5cd60eb44213585beacb22bb9ca61daca11e06f8f843389b"
+    "tropics.webp": "ab7eb54cb48351db5cd60eb44213585beacb22bb9ca61daca11e06f8f843389b",
+    "new-game-button.css": "8c1498a2ac3397df64757443165f8f77f063b176bad752584ef5500a8ef212f9",
+    "new-game-button.js": "3eba384d82de9c65a5c885f608f96299e398f2b60fc855d08833fe218047bf35"
   }
 }

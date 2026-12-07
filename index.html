@@ -18,14 +18,16 @@
   <link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css">
   <link rel="stylesheet" href="card-backs.css"><link rel="stylesheet" href="progress-bar.css?v=0.8.1">
   <link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="shared-victory.css?v=2">
-  <link rel="stylesheet" href="game.css?v=0.12.1"><link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.7.0">
+  <link rel="stylesheet" href="game.css?v=0.12.5"><link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.7.0">
+  <link rel="stylesheet" href="vendor/games-chest-ui/new-game-button.css?v=0.8.0">
   <script defer src="shared-footer.js"></script>
   <script defer src="shared-victory.js?v=2"></script>
   <script defer src="games-chest-menu.js" data-game="358"></script>
   <script defer src="preferences-strings.js"></script>
   <script defer src="shared-preferences.js"></script>
   <script defer src="shared-progress-backup.js"></script>
-  <script type="module" src="app.js?v=0.12.4"></script>
+  <script defer src="vendor/games-chest-ui/new-game-button.js?v=0.8.0"></script>
+  <script type="module" src="app.js?v=0.12.5"></script>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="358.games-chest.com,walczynskir.github.io" data-tag="358" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 <link rel="stylesheet" href="shared-welcome.css?v=0.8.0">
 <script defer src="shared-welcome.js?v=0.8.0" data-game="358"></script>
@@ -47,10 +49,7 @@
     <span class="progress-chevron" aria-hidden="true">›</span>
   </button>
   <nav class="game-toolbar" data-label="controls">
-    <div class="new-game-buttons">
-      <button id="new" type="button" class="primary gc-theme-action" aria-controls="new-dialog"><span class="short-label" aria-hidden="true">＋</span><span class="wide-label" data-copy="new"></span></button>
-      <button id="pick-variant" type="button" data-label="pickVariant" aria-haspopup="dialog" aria-controls="new-dialog"><span aria-hidden="true"></span></button>
-    </div>
+    <div id="new-game-controls" translate="no"></div>
     <div class="game-tools"><button id="game-picker-button" type="button" aria-haspopup="dialog" aria-controls="game-picker" aria-label="Inne gry" translate="no">
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg><span class="toolbar-label">Inne gry</span></button>
 
@@ -180,7 +179,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.12.4</span>
+    <span id="footer-version" translate="no">v0.12.5</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

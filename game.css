@@ -37,32 +37,20 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 .game-toolbar button, .dialog-heading button { min-inline-size: 44px; }
 .game-toolbar button { white-space: nowrap; }
 .game-tools button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
-.new-game-buttons { display: flex; }
-.new-game-buttons #new { border-start-end-radius: 0; border-end-end-radius: 0; }
-#pick-variant {
-  display: grid; place-items: center; padding-inline: 0;
-  border-start-start-radius: 0; border-end-start-radius: 0;
-  background: var(--wash);
-}
-#pick-variant span {
-  inline-size: 10px; block-size: 10px; border: solid currentColor; border-width: 0 2px 2px 0;
-  transform: translateY(-2px) rotate(45deg);
-}
-.new-game-buttons button:focus-visible { z-index: 1; }
 .game-toolbar.toolbar-overflow button:focus-visible { outline-offset: -3px; }
 .short-label { display: none; }
 .compact-toolbar :is(.wide-label, .toolbar-label) { display: none; }
 .compact-toolbar .short-label { display: inline; font-size: 1.25rem; }
-.game-toolbar.compact-toolbar button { inline-size: 44px; padding-inline: 0; }
+.game-toolbar.compact-toolbar .game-tools button { inline-size: 44px; padding-inline: 0; }
 @media (max-width: 680px) {
   .wide-label, .toolbar-label { display: none; }
   .short-label { display: inline; font-size: 1.25rem; }
-  .game-toolbar button { inline-size: 44px; padding-inline: 0; }
+  .game-toolbar .game-tools button { inline-size: 44px; padding-inline: 0; }
 }
-@media (max-width: 402px) {
+@media (max-width: 418px) {
   .game-toolbar:has(.undo-redo-button:not([hidden])),
   .game-tools:has(.undo-redo-button:not([hidden])) {
-    gap: clamp(0px, (100vw - 372px) / 6, 5px);
+    gap: clamp(0px, (100vw - 388px) / 6, 5px);
   }
 }
 @media (max-width: 360px) {

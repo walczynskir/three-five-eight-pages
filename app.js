@@ -50,9 +50,15 @@ const undoHistory = createUndoHistory(savedHistory);
 const undoButtons = { undo: $('undo'), redo: $('redo') };
 const toolbar = document.querySelector('.game-toolbar');
 const themeButton = $('theme');
-const newMatchButton = $('new');
-const variantButton = $('pick-variant');
+const newGameControls = $('new-game-controls');
 const newMatchDialog = $('new-dialog');
+const updateNewGame = GamesChestNewGame.mount(newGameControls, {
+  startId: 'new',
+  onStart: opener => openNewMatch(opener),
+  dialog: newMatchDialog,
+  optionsId: 'pick-variant',
+  onOptions: opener => openNewMatch(opener, true)
+});
 let newMatchOpener;
 let timer;
 let animatedCard;
@@ -123,8 +129,7 @@ function newMatch(variant) {
   window.scrollTo(0, 0);
 }
 
-function openNewMatch(opener) {
-  const chooseVariant = opener === variantButton;
+function openNewMatch(opener, chooseVariant = false) {
   const inProgress = matchInProgress();
   if (!chooseVariant && !inProgress) return newMatch(currentVariant());
 
@@ -485,6 +490,7 @@ function renderTrickHistory() {
 
 function fitToolbar() {
   toolbar.classList.remove('compact-toolbar', 'toolbar-overflow');
+  newGameControls.toggleAttribute('data-compact', matchMedia('(max-width: 680px)').matches);
   const { left, right } = toolbar.getBoundingClientRect();
   const overflows = () => [...toolbar.children].some(group => {
     const bounds = group.getBoundingClientRect();
@@ -492,6 +498,7 @@ function fitToolbar() {
   });
   if (overflows()) {
     toolbar.classList.add('compact-toolbar');
+    newGameControls.setAttribute('data-compact', '');
     toolbar.classList.toggle('toolbar-overflow', overflows());
   }
 }
@@ -515,9 +522,12 @@ function render() {
   for (const element of $('help').querySelectorAll('[data-rule]')) element.textContent = t(element.dataset.rule + ruleSuffix);
   $('rules-source').hash = ruleSuffix;
   for (const element of document.querySelectorAll('[data-label]')) element.setAttribute('aria-label', t(element.dataset.label));
-  newMatchButton.setAttribute('aria-label', `${t('new')} (${[...currentVariant()].join('–')})`);
-  if (matchInProgress()) newMatchButton.setAttribute('aria-haspopup', 'dialog');
-  else newMatchButton.removeAttribute('aria-haspopup');
+  updateNewGame({
+    label: t('new'),
+    startLabel: `${t('new')} (${[...currentVariant()].join('–')})`,
+    optionsLabel: t('pickVariant'),
+    confirmStart: matchInProgress()
+  });
   $('language').value = prefs.language;
   updateThemeTrigger(themeName(prefs.theme), t('theme'));
   $('speed').value = prefs.speed;
@@ -584,8 +594,6 @@ $('table-action').onclick = event => {
   if (event.detail !== 0 && !currentPress) return;
   if (pauses.includes(game.phase)) act({ type: { collect: 'collect', round: 'next' }[game.phase] ?? 'continue' });
 };
-newMatchButton.onclick = () => openNewMatch(newMatchButton);
-variantButton.onclick = () => openNewMatch(variantButton);
 for (const button of newMatchDialog.querySelectorAll('[data-close-new-game]')) {
   button.onclick = () => newMatchDialog.close();
 }
