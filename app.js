@@ -42,7 +42,8 @@ const storedResults = storedProfile.results ?? load(progressKey, {});
 let progress = validResults(storedResults) ? storedResults : {};
 let unlockedThemes = earnedThemes(progress, storedProfile.unlockedThemes ?? [prefs.theme]);
 const themeAvailable = id => themes.includes(id) && (!Object.hasOwn(themeRewards, id) || unlockedThemes.includes(id));
-const themeName = id => t(({ tropics: 'tropic', 'night-sky': 'navy' })[id] ?? id);
+const themeName = id => GamesChestThemeGallery.catalogue.name(
+  ({ herbal: 'sage', 'night-sky': 'navy' })[id] ?? id, prefs.language);
 const { undoHistory: savedHistory, ...savedMatch } = load(matchKey, null) ?? createMatch();
 let match = savedMatch;
 let game = match.game;
