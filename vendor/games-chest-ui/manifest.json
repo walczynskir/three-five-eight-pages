@@ -1,10 +1,11 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.9.2",
-  "revision": "08656c5908a9059bd3648736f001197b80fc1deb",
+  "version": "0.10.0",
+  "revision": "304683550b3ccc26c09d1efedc23dbe0062d94fa",
   "game": "three-five-eight",
   "modules": [
+    "contrast-control",
     "game-toolbar",
     "new-game-button",
     "theme",
@@ -17,7 +18,7 @@
     "copper-table.webp": "164b006376b500f26c30eeaca14c4e4883c5dd9a28ffb8788b930df959ebfe76",
     "garden.webp": "ab8054dc6ce251f6faa46d7988d969493fdf5199d19be291b6a0f7e9f01abdd7",
     "orange-grove.webp": "2c6a514f00f3115d4cb44735ab49c962cb64660ffc90eb92c21a56a6cd6f69bb",
-    "shared-palettes.css": "deeea3e1ec72495b30c2b38b6d8142fabd4f02c23c61e0aab81306461d192423",
+    "shared-palettes.css": "c8496e37f9d438e0e909b7623094fadf1f00cfb1b4d0c7f0843c409a6372478e",
     "shared-theme-components.css": "089b2bf040782c5044c87062ebb9352fb836b8a9240b5bdde4b38b32665ecca1",
     "shared-theme-gallery.css": "e4b2b91d51b74555921248d4bf47b1040c8273cc0df36efa2e0bcae7cd33f2be",
     "shared-theme-gallery.js": "d46f0717c8b83f1d8e8d87673655a34907babc721009b7d116b209f0edc779b5",
@@ -26,6 +27,7 @@
     "new-game-button.css": "4b2300467b012acbdb5317cdcb0021a59fd1b794e79f092b150ad71fcb6d0918",
     "new-game-button.js": "3eba384d82de9c65a5c885f608f96299e398f2b60fc855d08833fe218047bf35",
     "game-toolbar.css": "23ab7556951c6d94b62367652593dc2eecd59b20240794e1008400b09f8158cf",
-    "game-toolbar.js": "6f6d39e32c4b76e5d3d2027088656830a868a78d5ff1bef2b5b2c5f49893b6cd"
+    "game-toolbar.js": "6f6d39e32c4b76e5d3d2027088656830a868a78d5ff1bef2b5b2c5f49893b6cd",
+    "contrast-control.css": "fe5350e3c377965fe4a6b7aa304586cbb5801032a44531a99dd5a0b4f5f87b9a"
   }
 }

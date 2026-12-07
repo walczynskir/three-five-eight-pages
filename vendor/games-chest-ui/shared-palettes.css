@@ -5,6 +5,7 @@
   --palette-primary-border: var(--palette-primary-bg);
   --palette-control-line: var(--palette-line);
   --palette-control-radius: 12px;
+  --palette-contrast-control-radius: 2px;
   --palette-header-bg: var(--palette-paper);
   --palette-header-ink: var(--palette-ink);
   --palette-header-line: var(--palette-line);
@@ -222,7 +223,7 @@
 
 :root:not([data-gc-palette])[data-theme="contrast"],
 [data-gc-palette="contrast"] {
-  --palette-control-radius: 2px;
+  --palette-control-radius: var(--palette-contrast-control-radius);
   --palette-bg: #fff;
   --palette-ink: #111;
   --palette-muted: #333;
