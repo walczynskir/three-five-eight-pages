@@ -12,7 +12,7 @@ const shared = {
   garden: ["Ogród","Garden","Garten","Jardín","Jardin","Giardino","Сад","حديقة","बगीचा","花园"],
   tropic: ["Tropiki","Tropics","Tropen","Trópico","Tropiques","Tropici","Тропіки","المناطق الاستوائية","उष्णकटिबंध","热带"],
   beach: ["Plaża","Beach","Strand","Playa","Plage","Spiaggia","Пляж","شاطئ","समुद्र तट","海滩"],
-  'orange-grove': ["Pomarańczowy gaj","Orange Grove","Orangenhain","Naranjal","Orangeraie","Aranceto","Апельсиновий гай","بستان البرتقال","संतरे का बाग","橙园"],
+  'orange-grove': ["Pomarańcze","Orange Grove","Orangenhain","Naranjal","Orangeraie","Aranceto","Апельсиновий гай","بستان البرتقال","संतरे का बाग","橙园"],
   copper: ["Miedź i patyna","Copper & Patina","Kupfer und Patina","Cobre y pátina","Cuivre et patine","Rame e patina","Мідь і патина","النحاس والزنجار","तांबा और हरितिमा","铜与铜绿"],
   'starry-sky': ["Nocne niebo","Starry Sky","Nachthimmel","Cielo nocturno","Ciel nocturne","Cielo notturno","Нічне небо","سماء الليل","रात का आसमान","夜空"],
   ukraine: ["Ukraina","Ukraine","Ukraine","Ucrania","Ukraine","Ucraina","Україна","أوكرانيا","यूक्रेन","乌克兰"],
