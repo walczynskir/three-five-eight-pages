@@ -2,7 +2,7 @@ import { activeTrade, applyAction, canadianVariant, computerAction, defaultVaria
 import { languages, translate } from './locale.js?v=0.11.0';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.11.0';
 import { bindBackup } from './backup-ui.js?v=0.11.0';
-import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.11.0';
+import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
 import { bindSettingsDialog } from './shared-settings.js';
 import { createAvatarEditor } from './shared-player-editor.js';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js';
@@ -556,7 +556,7 @@ function openGallery() {
       return { id, label: themeName(id), available: themeAvailable(id), reward };
     }),
     featured: featuredThemes, current: prefs.theme, trigger: themeButton, choose: chooseTheme,
-    preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=0.11.1`, label)
+    preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=0.12.4`, label)
   });
 }
 for (const key of ['language', 'speed', 'large']) {

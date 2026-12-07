@@ -1,5 +1,5 @@
 import { languages } from './locale.js?v=0.7.0';
-import { themeRewards } from './themes.js?v=0.11.0';
+import { themeRewards } from './themes.js?v=0.12.4';
 
 
 const boolean = value => typeof value === 'boolean';

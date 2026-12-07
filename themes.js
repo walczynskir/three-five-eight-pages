@@ -15,6 +15,7 @@ export const paletteForTheme = value => palettes[value] ?? value;
 
 export function applyTheme(root, value, contrast) {
   root.dataset.theme = contrast ? 'contrast' : paletteForTheme(value);
+  root.dataset.gcPalette = contrast ? 'contrast' : ({ herbal: 'sage', 'night-sky': 'navy' })[value] ?? value;
   root.dataset.scenery = contrast ? 'contrast' : value === 'night-sky' ? 'navy' : value;
   if (!contrast && Object.hasOwn(themeRewards, value)) root.dataset.scenicReward = value;
   else delete root.dataset.scenicReward;
