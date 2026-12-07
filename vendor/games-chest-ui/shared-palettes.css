@@ -195,7 +195,6 @@
 
 :root:not([data-gc-palette])[data-theme="beach"],
 [data-gc-palette="beach"] {
-  --palette-control-radius: 3px;
   --palette-bg: #ebddc5;
   --palette-paper: #f7f2e7;
   --palette-ink: #12363f;
