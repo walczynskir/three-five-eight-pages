@@ -8,7 +8,9 @@
   place-items: center;
   min-block-size: 44px;
   margin: 0;
+  border-radius: var(--palette-control-radius, var(--control-radius, 12px));
   white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .gc-new-game > button.gc-new-game__start {
@@ -48,6 +50,10 @@
 
 .gc-new-game > button:focus-visible {
   z-index: 1;
+}
+
+.gc-new-game > button:active:not(:disabled) {
+  filter: brightness(.92);
 }
 
 .gc-new-game__plus,
