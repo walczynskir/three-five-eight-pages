@@ -12,7 +12,12 @@
 }
 
 .gc-new-game > button.gc-new-game__start {
-  min-inline-size: 60px;
+  min-inline-size: 44px;
+}
+
+.gc-new-game[data-compact] > button.gc-new-game__start {
+  inline-size: 44px;
+  padding-inline: 0;
 }
 
 .gc-new-game:has(> .gc-new-game__options) > .gc-new-game__start {
@@ -21,8 +26,8 @@
 }
 
 .gc-new-game > button.gc-new-game__options {
-  inline-size: 44px;
-  min-inline-size: 44px;
+  inline-size: 32px;
+  min-inline-size: 32px;
   padding-inline: 0;
   border-inline-start: 0;
   border-start-start-radius: 0;

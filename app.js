@@ -59,6 +59,7 @@ const updateNewGame = GamesChestNewGame.mount(newGameControls, {
   optionsId: 'pick-variant',
   onOptions: opener => openNewMatch(opener, true)
 });
+const refreshToolbar = GamesChestToolbar.mount(toolbar);
 let newMatchOpener;
 let timer;
 let animatedCard;
@@ -488,28 +489,13 @@ function renderTrickHistory() {
   $('trick-history-empty').hidden = recorded.length > 0;
 }
 
-function fitToolbar() {
-  toolbar.classList.remove('compact-toolbar', 'toolbar-overflow');
-  newGameControls.toggleAttribute('data-compact', matchMedia('(max-width: 680px)').matches);
-  const { left, right } = toolbar.getBoundingClientRect();
-  const overflows = () => [...toolbar.children].some(group => {
-    const bounds = group.getBoundingClientRect();
-    return bounds.left < left - .5 || bounds.right > right + .5;
-  });
-  if (overflows()) {
-    toolbar.classList.add('compact-toolbar');
-    newGameControls.setAttribute('data-compact', '');
-    toolbar.classList.toggle('toolbar-overflow', overflows());
-  }
-}
-
 function renderFullscreen() {
   const active = document.body.classList.contains('focus-game');
   const title = t(active ? 'exitFullscreen' : 'fullscreen');
   $('fullscreen').setAttribute('aria-pressed', String(active));
   $('fullscreen').setAttribute('aria-label', title);
   $('fullscreen-label').textContent = title;
-  fitToolbar();
+  refreshToolbar();
 }
 
 function render() {
@@ -522,6 +508,9 @@ function render() {
   for (const element of $('help').querySelectorAll('[data-rule]')) element.textContent = t(element.dataset.rule + ruleSuffix);
   $('rules-source').hash = ruleSuffix;
   for (const element of document.querySelectorAll('[data-label]')) element.setAttribute('aria-label', t(element.dataset.label));
+  const settingsLabel = prefs.language === 'pl' ? 'Ustawienia' : t('settings');
+  $('toolbar-settings-label').textContent = settingsLabel;
+  $('settings-button').setAttribute('aria-label', settingsLabel);
   updateNewGame({
     label: t('new'),
     startLabel: `${t('new')} (${[...currentVariant()].join('–')})`,
@@ -620,5 +609,4 @@ if (unlockedThemes.length && !storedProfile.unlockedThemes) saveProfile(prefs);
 const saved = saveMatch();
 const scored = game.phase !== 'finished' || record(game.winner === 0 ? 'win' : 'loss');
 checkSaved(saved && scored);
-new ResizeObserver(fitToolbar).observe(toolbar);
 render();

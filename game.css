@@ -34,25 +34,9 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 .game-toolbar, .game-tools { display: flex; align-items: center; gap: 5px; }
 .game-toolbar { justify-content: space-between; margin-block: 7px; }
 .game-toolbar > * { flex-shrink: 0; }
-.game-toolbar button, .dialog-heading button { min-inline-size: 44px; }
+.dialog-heading button { min-inline-size: 44px; }
 .game-toolbar button { white-space: nowrap; }
 .game-tools button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
-.game-toolbar.toolbar-overflow button:focus-visible { outline-offset: -3px; }
-.short-label { display: none; }
-.compact-toolbar :is(.wide-label, .toolbar-label) { display: none; }
-.compact-toolbar .short-label { display: inline; font-size: 1.25rem; }
-.game-toolbar.compact-toolbar .game-tools button { inline-size: 44px; padding-inline: 0; }
-@media (max-width: 680px) {
-  .wide-label, .toolbar-label { display: none; }
-  .short-label { display: inline; font-size: 1.25rem; }
-  .game-toolbar .game-tools button { inline-size: 44px; padding-inline: 0; }
-}
-@media (max-width: 418px) {
-  .game-toolbar:has(.undo-redo-button:not([hidden])),
-  .game-tools:has(.undo-redo-button:not([hidden])) {
-    gap: clamp(0px, (100vw - 388px) / 6, 5px);
-  }
-}
 @media (max-width: 360px) {
   main, .game-footer { width: calc(100% - 12px); }
   .masthead h1 img { inline-size: 27px; block-size: 27px; }
