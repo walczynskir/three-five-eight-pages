@@ -159,8 +159,6 @@ dialog { max-inline-size: min(32rem, calc(100% - 24px)); inline-size: 100%; max-
 dialog::backdrop { background: #061a16a0; }
 .dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-block-end: 10px; }
 .dialog-heading h2 { margin: 0; }
-#new-dialog .actions { justify-content: flex-end; gap: 8px; margin-block-end: 0; }
-#new-dialog .actions button { min-inline-size: 44px; }
 .match-variants {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
   margin: 0 0 12px; padding: 0; border: 0;

@@ -52,6 +52,7 @@ const toolbar = document.querySelector('.game-toolbar');
 const themeButton = $('theme');
 const newGameControls = $('new-game-controls');
 const newMatchDialog = $('new-dialog');
+const showNewMatchDialog = GamesChestNewGameDialog.mount(newMatchDialog);
 const updateNewGame = GamesChestNewGame.mount(newGameControls, {
   startId: 'new',
   onStart: opener => openNewMatch(opener),
@@ -60,7 +61,6 @@ const updateNewGame = GamesChestNewGame.mount(newGameControls, {
   onOptions: opener => openNewMatch(opener, true)
 });
 const refreshToolbar = GamesChestToolbar.mount(toolbar);
-let newMatchOpener;
 let timer;
 let animatedCard;
 let tablePress;
@@ -135,16 +135,11 @@ function openNewMatch(opener, chooseVariant = false) {
   if (!chooseVariant && !inProgress) return newMatch(currentVariant());
 
   clearTimeout(timer);
-  newMatchOpener = opener;
   $('match-variants').hidden = !chooseVariant;
   $('replace-match').hidden = !inProgress;
-  if (inProgress) newMatchDialog.setAttribute('aria-describedby', 'replace-match');
-  else newMatchDialog.removeAttribute('aria-describedby');
   const selected = newMatchDialog.querySelector(`input[value="${currentVariant()}"]`);
   selected.checked = true;
-  newMatchDialog.querySelector('[autofocus]')?.removeAttribute('autofocus');
-  (chooseVariant ? selected : $('cancel-new-game')).autofocus = true;
-  newMatchDialog.showModal();
+  showNewMatchDialog({ opener, initialFocus: chooseVariant ? selected : undefined });
 }
 
 const avatars = createAvatarEditor({
@@ -583,17 +578,11 @@ $('table-action').onclick = event => {
   if (event.detail !== 0 && !currentPress) return;
   if (pauses.includes(game.phase)) act({ type: { collect: 'collect', round: 'next' }[game.phase] ?? 'continue' });
 };
-for (const button of newMatchDialog.querySelectorAll('[data-close-new-game]')) {
-  button.onclick = () => newMatchDialog.close();
-}
 newMatchDialog.querySelector('form').addEventListener('submit', event => {
   event.preventDefault();
   const variant = new FormData(event.currentTarget).get('variant');
   newMatchDialog.close();
   newMatch(variant);
-});
-newMatchDialog.addEventListener('close', () => {
-  if (!newMatchDialog.open) newMatchOpener?.focus({ preventScroll: true });
 });
 const settingsButton = $('settings-button');
 bindSettingsDialog($('settings'), settingsButton);
