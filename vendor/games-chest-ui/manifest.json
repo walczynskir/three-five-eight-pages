@@ -13,6 +13,7 @@
     "new-game-button",
     "new-game-dialog",
     "pwa",
+    "scorecard",
     "theme",
     "theme-gallery",
     "welcome"
@@ -48,6 +49,8 @@
     "contrast-control.css": "e94b022a57d9235064b7b4f5bd96aef7499acc1e5d811b8e0f98aed4a35c3c63",
     "new-game-dialog.css": "7eeb70de0cfa7e6c1e50a69476662c261d1ece7da7395a08b51c43092d18bc88",
     "new-game-dialog.js": "11c6d508ba510880359812301de7dafefa082bf530567243ca2b37ac51eb28e6",
-    "dialog-buttons.css": "76e66ba7f1fdc63161f491fd07b86866ba5946381cbf4ccf016855a2707c3d7c"
+    "dialog-buttons.css": "76e66ba7f1fdc63161f491fd07b86866ba5946381cbf4ccf016855a2707c3d7c",
+    "scorecard.css": "a310a2ad1acdd96482421cceb1538b2212b63b2a3e1f8a70a9bedceded6b6b8e",
+    "scorecard.js": "f9001aaef4d42326c68556da81608d8b58da187bc73b66ea743c1ba6a819acb4"
   }
 }

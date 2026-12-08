@@ -6,9 +6,11 @@ import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=
 import { bindSettingsDialog } from './shared-settings.js';
 import { createAvatarEditor } from './shared-player-editor.js';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js';
+import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
 
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
+const scorecard = mountScorecard($('scores'));
 const matchKey = 'games-chest-358.match.v1';
 const prefsKey = 'games-chest-358.prefs.v1';
 const progressKey = 'games-chest-358.progress.v1';
@@ -406,23 +408,25 @@ function renderHeader() {
 }
 
 function renderScores() {
-  const table = node('table');
-  const heading = table.createTHead().insertRow();
-  heading.append(...[t('round'), ...[0, 1, 2].map(name)].map(text => {
-    const cell = node('th', text);
-    cell.scope = 'col';
-    return cell;
-  }));
-  const body = table.createTBody();
-  const add = (title, scores) => {
-    const row = body.insertRow();
-    const label = node('th', title);
-    label.scope = 'row';
-    row.append(label, ...scores.map(score => node('td', score)));
-  };
-  add(t('total'), game.scores.map(signed));
-  for (const { round, delta } of game.history.slice().reverse()) add(`${t('round')} ${round}`, delta.map(signed));
-  $('scores').replaceChildren(table);
+  const rows = [
+    { id: 'total', label: t('total'), points: game.scores },
+    ...game.history.slice().reverse().map(({ round, delta }) => ({
+      id: round,
+      label: `${t('round')} ${round}`,
+      points: delta
+    }))
+  ];
+  scorecard.configure({
+    categoryLabel: t('round'),
+    columns: game.scores.map((_, player) => ({ label: name(player) })),
+    categories: rows
+  });
+  scorecard.update({
+    categories: rows.map(({ id, points }) => ({
+      id,
+      cells: points.map(point => ({ text: signed(point) }))
+    }))
+  });
   const counts = progressCounts(progress);
   $('win-count').textContent = numberFormat().format(counts.wins);
   $('metrics').replaceChildren(...Object.entries(counts).flatMap(([key, count]) =>

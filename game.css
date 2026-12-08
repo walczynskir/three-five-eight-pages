@@ -149,9 +149,6 @@ summary { font-weight: 700; }
 .history-cards .took-trick { font-weight: 750; }
 .history-cards .card { inline-size: 32px; block-size: 44px; }
 .history-cards .win-mark { inline-size: 13px; block-size: 13px; font-size: .72rem; }
-table { inline-size: 100%; table-layout: fixed; border-collapse: collapse; font-size: .86em; }
-th, td { padding: 5px 3px; text-align: end; overflow-wrap: anywhere; border-block-end: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-tr > :first-child { text-align: start; }
 #metrics { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 #metrics dd { margin: 0; font-weight: 700; }
 dialog { max-inline-size: min(32rem, calc(100% - 24px)); inline-size: 100%; max-block-size: 90dvh; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); padding: 14px; }
