@@ -10,8 +10,9 @@
   <link rel="manifest" href="manifest.webmanifest?v=0.5.5">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=0.5.5">
   <script defer src="pwa.js"></script>
-  <script defer src="game-update.js"></script>
-  <script defer src="game-install.js"></script>
+  <link rel="stylesheet" href="vendor/games-chest-ui/game-update.css">
+<script defer src="vendor/games-chest-ui/game-update.js" data-version-url="version.json"></script>
+  <script defer src="vendor/games-chest-ui/game-install.js"></script>
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.13.10"><link rel="stylesheet" href="shared-game.css?v=0.6.0">
   <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css">
   <link rel="stylesheet" href="shared-undo-redo.css?v=0.2.0">
@@ -195,7 +196,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.14.14</span>
+    <span id="footer-version" translate="no">v0.14.15</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
