@@ -12,7 +12,7 @@
   <script defer src="pwa.js"></script>
   <script defer src="game-update.js"></script>
   <script defer src="game-install.js"></script>
-  <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.12.2"><link rel="stylesheet" href="shared-game.css?v=0.6.0">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.13.10"><link rel="stylesheet" href="shared-game.css?v=0.6.0">
   <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css">
   <link rel="stylesheet" href="shared-undo-redo.css?v=0.2.0">
   <link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css?v=0.14.3">
@@ -40,6 +40,7 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/contrast-control.css?v=0.10.2">
 <link rel="stylesheet" href="vendor/games-chest-ui/classic-control-borders.css?v=0.12.3">
 <link rel="stylesheet" href="vendor/games-chest-ui/dialog-buttons.css?v=0.12.3">
+<link rel="stylesheet" href="vendor/games-chest-ui/game-panel.css?v=0.13.10">
 </head>
 <body class="gc-theme-scene-page">
 <header class="masthead gc-theme-header">
@@ -67,15 +68,15 @@
       <button id="settings-button" data-gc-action="settings" class="shared-settings-button" aria-haspopup="dialog" aria-controls="settings"><span id="toolbar-settings-label" data-gc-toolbar-label></span></button>
     </div>
   </nav>
-  <section class="table-shell gc-theme-scene-shell">
+  <section class="table-shell gc-theme-scene-shell" data-gc-game-panel>
     <div class="round-header"><strong id="round"></strong><span id="trump"></span><span id="dealer"></span><span id="trick-index" dir="auto" hidden></span></div>
-    <section class="table gc-theme-table gc-theme-scene-table" data-label="table">
+    <section class="table gc-theme-table gc-theme-scene-table" data-gc-game-panel data-label="table">
       <button id="table-action" type="button" hidden></button>
       <div class="seats" id="seats"></div>
       <div class="felt gc-theme-panel gc-theme-felt">
         <div id="trick" class="trick"></div><div id="notices" hidden></div>
       </div>
-      <p class="table-prompt gc-theme-panel" id="table-prompt" role="status"></p>
+      <p class="table-prompt gc-theme-panel" data-gc-game-panel id="table-prompt" role="status"></p>
     </section>
     <section class="hand-panel" data-label="hand">
       <div id="actions" class="actions" data-gc-button-frames></div><div id="hand" class="hand"></div>
@@ -193,7 +194,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.14.12</span>
+    <span id="footer-version" translate="no">v0.14.13</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
