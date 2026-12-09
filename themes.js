@@ -1,6 +1,6 @@
 const palettes = { garden: 'sage', herbal: 'sage', 'orange-grove': 'tangerine', 'starry-sky': 'night-sky' };
 export const themes = ['classic', 'garden', 'tropics', 'beach', 'porcelain', 'ink', 'ukraine',
-  'herbal', 'studio', 'forma', 'energy', 'tangerine', 'night-sky', 'orange-grove', 'copper', 'starry-sky'];
+  'herbal', 'studio', 'aurora', 'forma', 'energy', 'tangerine', 'night-sky', 'orange-grove', 'copper', 'starry-sky'];
 
 export const themeRewards = {
   garden: { goal: 1, metric: 'matches' },
