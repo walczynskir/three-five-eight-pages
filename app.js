@@ -1,10 +1,10 @@
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, pendingTradeReturn, startMatch, suitOf, suits } from './engine.js?v=0.6.0';
 import { languages, translate } from './locale.js?v=0.11.0';
-import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.11.0';
-import { bindBackup } from './backup-ui.js?v=0.11.0';
+import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.15.0';
+import { bindBackup } from './backup-ui.js?v=0.15.0';
 import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
 import { bindSettingsDialog } from './shared-settings.js';
-import { createAvatarEditor } from './shared-player-editor.js';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
 
@@ -94,7 +94,7 @@ function saveMatch() {
 }
 function saveProfile(settings, results = progress, restoredThemes = []) {
   const latest = load(profileKey, {});
-  const updatedPrefs = settings ?? latest.prefs ?? prefs;
+  const updatedPrefs = { ...defaultPrefs, ...(settings ?? latest.prefs ?? prefs) };
   const merged = mergeResults(validResults(latest.results) ? latest.results : progress, results);
   const unlocked = earnedThemes(merged, [...unlockedThemes, ...(latest.unlockedThemes ?? []), ...restoredThemes]);
   if (!save(profileKey, { prefs: updatedPrefs, results: merged, unlockedThemes: unlocked })) return false;
@@ -148,10 +148,14 @@ function openNewMatch(opener, chooseVariant = false) {
 const avatars = createAvatarEditor({
   storageKey: 'games-chest-358.avatars.v1', playerName: name, defaultName,
   language: () => prefs.language, translate: t, getName: player => prefs.names[player] ?? '',
-  saveName(player, value) {
-    const names = prefs.names.slice();
-    names[player] = value;
-    return changePrefs({ names });
+  editing: {
+    isLocked: () => prefs.avatarEditingLocked,
+    save(player, { name, locked }) {
+      const names = prefs.names.slice();
+      names[player] = name;
+      return changePrefs({ names, avatarEditingLocked: locked });
+    },
+    focusWhenLocked: '#settings-button'
   },
   onOpen: () => clearTimeout(timer), onSave: render, onClose: schedule,
 });
@@ -271,7 +275,7 @@ function renderSeats() {
     seat.dataset.player = player;
     seat.classList.toggle('current', game.turn === player && ['play', 'collect', 'trade', 'trade-return', 'trump', 'discard'].includes(game.phase));
     const avatar = node('div', null, 'seat-avatar gc-theme-panel');
-    avatar.append(avatars.button(player));
+    avatar.append(avatars.avatar(player));
     const figure = node('bdi', `${game.leads[player]} / ${game.targets[player]}`, 'quota gc-theme-panel');
     figure.setAttribute('aria-label', `${t('tricks')} ${game.leads[player]} · ${t('target')} ${game.targets[player]}`);
     seat.append(avatar, node('bdi', name(player), 'player-name gc-theme-panel'), figure);
@@ -523,6 +527,9 @@ function render() {
   $('large').checked = prefs.large;
   $('undo-redo').checked = prefs.undoRedo;
   $('trick-history-enabled').checked = prefs.trickHistory;
+  $('lock-avatar-editing').checked = prefs.avatarEditingLocked === true;
+  $('lock-avatar-editing-label').textContent = avatarEditingText('label', prefs.language);
+  $('lock-avatar-editing-note').textContent = avatarEditingText('detail', prefs.language);
   renderUndoButtons(undoButtons, undoHistory, prefs.undoRedo, game.phase === 'finished');
   $('contrast').setAttribute('aria-pressed', String(prefs.contrast));
   renderFullscreen();
@@ -567,6 +574,10 @@ for (const key of ['language', 'speed', 'large']) {
 $('contrast').onclick = () => { changePrefs({ contrast: !prefs.contrast }); render(); };
 $('undo-redo').onchange = ({ target }) => { changePrefs({ undoRedo: target.checked }); render(); };
 $('trick-history-enabled').onchange = ({ target }) => { changePrefs({ trickHistory: target.checked }); render(); };
+$('lock-avatar-editing').onchange = ({ target }) => {
+  changePrefs({ avatarEditingLocked: target.checked });
+  render();
+};
 $('trick-history').addEventListener('toggle', renderTrickHistory);
 undoButtons.undo.onclick = () => restore('undo');
 undoButtons.redo.onclick = () => restore('redo');

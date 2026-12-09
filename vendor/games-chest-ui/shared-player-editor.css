@@ -47,6 +47,14 @@
 .player-avatar-thumbnail img.player-avatar-portrait { object-fit: contain; }
 #avatar-dialog #player-name-input { display: block; inline-size: 100%; margin-block: 4px 10px; }
 
+.avatar-editing-lock {
+  display: flex;
+  align-items: flex-start;
+  gap: .5em;
+  margin-block: 1em;
+}
+.avatar-editing-lock input { margin-block-start: .25em; }
+.avatar-editing-lock small { display: block; margin-block-start: .25em; }
 
 #avatar-preview {
   display: grid;

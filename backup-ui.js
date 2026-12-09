@@ -1,5 +1,5 @@
 import { themeRewards } from './themes.js?v=0.12.4';
-import { backupSchema, earnedThemes, mergeResults, progressCounts } from './profile.js?v=0.11.0';
+import { backupSchema, earnedThemes, legacyBackupSchema, mergeResults, progressCounts } from './profile.js?v=0.15.0';
 
 export function bindBackup({ settings, getPrefs, getProgress, getUnlocked, saveProfile, themes, t, render }) {
   const $ = id => document.getElementById(id);
@@ -26,6 +26,17 @@ export function bindBackup({ settings, getPrefs, getProgress, getUnlocked, saveP
   function report(...codes) {
     notice = codes;
     renderBackup();
+  }
+
+  function readBackup(contents) {
+    try {
+      return GamesChestBackup.parse(contents, backupSchema);
+    } catch (error) {
+      if (error.code !== 'invalid') throw error;
+      const previous = GamesChestBackup.parse(contents, legacyBackupSchema);
+      previous.preferences.avatarEditingLocked = getPrefs().avatarEditingLocked;
+      return previous;
+    }
   }
 
   $('export-preferences').onclick = () => {
@@ -59,7 +70,7 @@ export function bindBackup({ settings, getPrefs, getProgress, getUnlocked, saveP
     if (request !== generation || !settings.open) return;
 
     try {
-      pending = GamesChestBackup.parse(contents, backupSchema);
+      pending = readBackup(contents);
     } catch (error) {
       report(error.code === 'game' || error.code === 'version' ? error.code : 'invalid');
       return;

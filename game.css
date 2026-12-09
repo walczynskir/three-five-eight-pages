@@ -64,6 +64,8 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 .seat .player-avatar-button { position: relative; min-block-size: 0; inline-size: 100%; block-size: 100%; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font-weight: 750; }
 .seat .player-avatar-button img { inline-size: 100%; block-size: 100%; border-radius: 50%; object-fit: cover; }
 .seat .player-avatar-button > .player-avatar-portrait { object-fit: contain; }
+.seat .player-avatar-thumbnail { inline-size: 100%; block-size: 100%; background: transparent; color: inherit; font: 750 1.07rem/1 system-ui, sans-serif; }
+.seat .player-avatar-thumbnail > .player-avatar-portrait { padding: 3px; }
 .player-name, .quota, .table-prompt { border-radius: 7px; padding: 1px 5px; line-height: 1.2; }
 .player-name { overflow: hidden; max-inline-size: 100%; text-overflow: ellipsis; white-space: nowrap; font-size: .8em; font-weight: 700; }
 .quota { position: absolute; inset-inline-start: calc(50% + 20px); inset-block-start: 6px; min-inline-size: 42px; white-space: nowrap; font-size: .73rem; font-weight: 800; border: 1px solid var(--gc-theme-panel-line, #aac8b4); }

@@ -9,7 +9,7 @@ const outcomes = ['win', 'loss', 'abandoned'];
 export const profileKey = 'games-chest-358.profile.v1';
 export const defaultPrefs = {
   language: 'pl', theme: 'classic', large: false, contrast: false, speed: 'normal',
-  undoRedo: false, trickHistory: false, names: ['', '', '']
+  undoRedo: false, trickHistory: false, avatarEditingLocked: false, names: ['', '', '']
 };
 
 export function validResults(value) {
@@ -25,7 +25,7 @@ export function earnedThemes(results, previous = []) {
   });
 }
 
-export const backupSchema = {
+export const legacyBackupSchema = {
   game: '358',
   languages,
   options: {
@@ -40,6 +40,11 @@ export const backupSchema = {
     (!Object.hasOwn(value, 'unlockedThemes') || Array.isArray(value.unlockedThemes) &&
       value.unlockedThemes.every(id => Object.hasOwn(themeRewards, id)) &&
       new Set(value.unlockedThemes).size === value.unlockedThemes.length)
+};
+
+export const backupSchema = {
+  ...legacyBackupSchema,
+  options: { ...legacyBackupSchema.options, avatarEditingLocked: boolean }
 };
 
 export function mergeResults(local, imported) {
