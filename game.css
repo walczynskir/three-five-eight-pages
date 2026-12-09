@@ -40,7 +40,7 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
   main, .game-footer { width: calc(100% - 12px); }
   .masthead h1 img { inline-size: 27px; block-size: 27px; }
   .accessibility { gap: 3px; }
-  #contrast { font-size: .79em; }
+  header:not([data-gc-game-header]) #contrast { font-size: .79em; }
 }
 .table-shell, #score, #trick-history { border: 1px solid var(--line); border-radius: 15px; background: var(--paper); padding: 6px; }
 .round-header { display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; padding: 3px 4px 7px; }
