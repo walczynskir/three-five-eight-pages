@@ -1,3 +1,5 @@
+import { createAvatarFace, playerPortraits as portraits } from './player-avatar.js';
+
 const avatarLanguages = ['en','de','es','fr','it','uk','ar','hi','zh'];
 const avatarCopy = {
   'Imię gracza': ['Player name','Spielername','Nombre del jugador','Nom du joueur','Nome del giocatore','Ім’я гравця','اسم اللاعب','खिलाड़ी का नाम','玩家姓名'],
@@ -16,11 +18,6 @@ const avatarCopy = {
   'Artysta': ['Artist','Künstler','Artista','Artiste','Artista','Художник','فنان','कलाकार','艺术家'],
   'Robot': ['Robot','Roboter','Robot','Robot','Robot','Робот','روبوت','रोबोट','机器人'],
   'Gotowe awatary': ['Preset avatars','Avatar-Auswahl','Avatares disponibles','Avatars proposés','Avatar disponibili','Готові аватари','صور رمزية جاهزة','उपलब्ध अवतार','预设头像'],
-};
-
-const portraits = {
-  dragon: 'Smok', ninja: 'Ninja', detective: 'Detektyw',
-  astronaut: 'Astronauta', artist: 'Artysta', robot: 'Robot'
 };
 
 const editingCopy = {
@@ -95,16 +92,7 @@ export function createAvatarEditor({
   const lock = $('avatar-editing-lock');
 
   function face(player, photo) {
-    const portrait = Object.hasOwn(portraits, photo);
-    const image = portrait || photo?.startsWith('data:image/');
-    const element = document.createElement(image ? 'img' : 'span');
-    element.setAttribute('aria-hidden', 'true');
-    if (image) {
-      element.src = portrait ? new URL('avatars/' + photo + '.png', import.meta.url).href : photo;
-      if (portrait) element.className = 'player-avatar-portrait';
-      element.alt = '';
-    } else element.textContent = Array.from(playerName(player))[0]?.toLocaleUpperCase(language()) ?? '';
-    return element;
+    return createAvatarFace({ portraitOrPhoto: photo, name: playerName(player), language: language() });
   }
 
   function renderAvatarPreview() {
@@ -275,7 +263,10 @@ export function createAvatarEditor({
   const editor = {
     open, label,
     avatar(player) {
-      return isLocked() ? editor.thumbnail(player) : editor.button(player);
+      if (!isLocked()) return editor.button(player);
+      const avatar = editor.thumbnail(player);
+      avatar.classList.add('player-avatar-static');
+      return avatar;
     },
     thumbnail(player) {
       const thumbnail = document.createElement('span');

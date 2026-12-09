@@ -1,7 +1,7 @@
 import { themeRewards } from './themes.js?v=0.12.4';
 import { backupSchema, earnedThemes, legacyBackupSchema, mergeResults, progressCounts } from './profile.js?v=0.15.0';
 
-export function bindBackup({ settings, getPrefs, getProgress, getUnlocked, saveProfile, themes, t, render }) {
+export function bindBackup({ settings, controls, getPrefs, getProgress, getUnlocked, saveProfile, themes, t, render }) {
   const $ = id => document.getElementById(id);
   const dialog = $('confirm-progress');
   const errorIndex = { locked: 6, unavailable: 7, invalid: 8, game: 9, version: 10, read: 11, write: 12, export: 13 };
@@ -13,13 +13,10 @@ export function bindBackup({ settings, getPrefs, getProgress, getUnlocked, saveP
 
   function renderBackup() {
     const copy = labels();
-    $('backup-title').textContent = copy[0];
-    $('export-preferences').textContent = copy[1];
-    $('import-preferences').textContent = copy[2];
     $('progress-import-title').textContent = copy[5];
     $('progress-import-description').textContent = copy[6];
     $('restore-progress').textContent = copy[8];
-    $('preferences-status').textContent = notice.map(code =>
+    controls.status.textContent = notice.map(code =>
       code === 'success' ? copy[4] : errors()[errorIndex[code]]).join(' ');
   }
 
@@ -39,7 +36,7 @@ export function bindBackup({ settings, getPrefs, getProgress, getUnlocked, saveP
     }
   }
 
-  $('export-preferences').onclick = () => {
+  controls.exportButton.onclick = () => {
     try {
       const contents = GamesChestBackup.stringify(getPrefs(), { results: getProgress(), unlockedThemes: getUnlocked() }, backupSchema);
       const url = URL.createObjectURL(new Blob([contents], { type: 'application/json' }));
@@ -52,8 +49,8 @@ export function bindBackup({ settings, getPrefs, getProgress, getUnlocked, saveP
     } catch { report('export'); }
   };
 
-  const input = $('preferences-file');
-  $('import-preferences').onclick = () => input.click();
+  const input = controls.file;
+  controls.importButton.onclick = () => input.click();
   input.onchange = async () => {
     const file = input.files[0];
     input.value = '';
@@ -86,7 +83,7 @@ export function bindBackup({ settings, getPrefs, getProgress, getUnlocked, saveP
   dialog.addEventListener('close', () => {
     pending = undefined;
     $('progress-import-error').textContent = '';
-    if (settings.open) $('import-preferences').focus();
+    if (settings.open) controls.importButton.focus();
   });
   $('restore-progress').onclick = () => {
     if (!pending) return;

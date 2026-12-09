@@ -32,9 +32,9 @@
   <script defer src="vendor/games-chest-ui/new-game-button.js?v=0.9.0"></script>
   <script defer src="vendor/games-chest-ui/game-toolbar.js?v=0.12.1"></script>
   <script defer src="vendor/games-chest-ui/new-game-dialog.js?v=0.13.5"></script>
-  <script type="module" src="app.js?v=0.15.0"></script>
+  <script type="module" src="app.js?v=0.15.1"></script>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="358.games-chest.com,walczynskir.github.io" data-tag="358" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
-<script defer src="vendor/games-chest-ui/shared-welcome.js?v=0.20.1" data-game="358"></script>
+<script defer src="vendor/games-chest-ui/shared-welcome.js?v=0.25.0" data-game="358"></script>
 <script src="vendor/games-chest-ui/shared-theme-gallery.js?v=0.13.0"></script>
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-gallery.css?v=0.13.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/contrast-control.css?v=0.15.2">
@@ -122,7 +122,7 @@
   </dialog>
   <dialog id="settings" class="shared-settings" aria-labelledby="settings-title">
     <div class="settings-shell">
-      <header class="settings-header"><div class="settings-heading"><h2 id="settings-title" data-copy="settings"></h2><button class="settings-close gc-dialog-button gc-dialog-close" type="button" data-label="close" autofocus>×</button></div></header>
+      <header class="settings-header"><div class="settings-heading"><h2 id="settings-title"></h2><button class="settings-close gc-dialog-button gc-dialog-close" type="button" autofocus></button></div></header>
       <div class="settings-body">
         <fieldset class="settings-section"><legend data-copy="rules"></legend>
           <div class="setting-item">
@@ -135,13 +135,7 @@
           </div>
         </fieldset>
         <fieldset class="settings-section"><legend data-copy="display"></legend>
-          <div class="setting-item">
-            <div class="setting-row">
-              <label for="undo-redo"><input id="undo-redo" type="checkbox"><span class="setting-caption"><span data-copy="undoRedo"></span><small class="setting-timing" data-copy="immediate"></small></span></label>
-              <button type="button" class="setting-info gc-dialog-button" aria-controls="undo-redo-note" aria-expanded="false" data-label="info">ⓘ</button>
-            </div>
-            <p id="undo-redo-note" class="setting-description" data-copy="helpUndo" hidden></p>
-          </div>
+          <div data-gc-settings-undo></div>
           <div class="setting-item">
             <div class="setting-row">
               <label for="trick-history-enabled"><input id="trick-history-enabled" type="checkbox"><span class="setting-caption"><span data-copy="trickHistory"></span><small class="setting-timing" data-copy="immediate"></small></span></label>
@@ -157,16 +151,7 @@
             <p id="lock-avatar-editing-note" class="setting-description" hidden></p>
           </div>
         </fieldset>
-        <section class="settings-section" aria-labelledby="backup-title">
-          <h3 id="backup-title"></h3>
-          <p class="settings-file-scope" data-copy="backupScope"></p>
-          <div class="settings-backup-actions">
-            <button id="export-preferences" type="button" class="gc-dialog-button"></button>
-            <button id="import-preferences" type="button" class="gc-dialog-button"></button>
-          </div>
-          <input id="preferences-file" type="file" accept=".json,application/json" hidden>
-          <p id="preferences-status" role="status"></p>
-        </section>
+        <section data-gc-settings-backup></section>
       </div>
     </div>
   </dialog>
@@ -207,7 +192,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.15.0</span>
+    <span id="footer-version" translate="no">v0.15.1</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

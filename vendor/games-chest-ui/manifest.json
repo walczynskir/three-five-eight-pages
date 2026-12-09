@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.21.0",
-  "revision": "5e3fd9696446fbc94160eabc6dc2b2fc71473710",
+  "version": "0.25.0",
+  "revision": "3fefad6faab851da03de30f35bf26e386b0a7c4a",
   "game": "three-five-eight",
   "modules": [
     "contrast-control",
@@ -44,15 +44,15 @@
     "game-header.js": "7a257db7ee1af3ab211205bd3630443c3b38f961d583b450d0b7013d591e4dec",
     "language-menu.js": "c7b6ff524b5b36061356edc6bfad82bbfb7dcc850f90e0c73d7bdc23e3bbe962",
     "language-flags.png": "191ce25120ed6cd0a7d3763b59b66a5e13d89c09a1f01c6dc95e299ddad163b1",
-    "shared-player-editor.css": "4ca73aac12661c7d9599be9a51fc1680cdf9d4666470fffd936d3ebe213fb2cc",
-    "shared-player-editor.js": "92cab0def27c68ce37781e237361a171ed9639477b40d1f6bc37b89910b7973c",
+    "shared-player-editor.css": "6c1cbd63e22196ad92920d27e57c5a4cf16721dc43e07ba5c95bde33cf7bd563",
+    "shared-player-editor.js": "e1cf7b9aaa416507922e05c8762ad9771210e1908d398f72cd13eea1b8349c89",
     "shared-settings.css": "eb5cb5b8316e3bcfadd8451fd6f850ed569c9a54db51f41c2601fab13d5668b7",
-    "shared-settings.js": "df04720fdb7ef99b38b84565fe732fde2e2e604e851ddcbe8703731b94e1bb46",
+    "shared-settings.js": "3a6c208a58df074cb2f86f55cd651d4d2286db19fb214ae0e257933de969bc62",
     "shared-theme-components.css": "79a3838097b4f5412eaa42377edbc672b6153023efd69ade0859c8718d5f77a2",
     "shared-theme-gallery.css": "5af03b28fb6d10ef563a3da36332e6529323d94fa4badffa5d10845feb374f9d",
     "shared-theme-gallery.js": "02819934a372477e106940005905632fb8a24b4a660001c05a8e90ffc5feb3cd",
     "shared-welcome.css": "03037d724823b55804ce6f223c37f0565b303e016a332e40c1daa7f8572964ab",
-    "shared-welcome.js": "73aa44c6a2a36d586acbcd7e240efff4be02bab99b78b7ce760990e73662b489",
+    "shared-welcome.js": "5e99782e21962d87909d8cea3c18b4a767eb6d83b383873f01be9715b8bf833d",
     "starry-sky.webp": "0e31bc4e08c29552ec0a8ad38c415de644986e1058dc320c860e094df352792f",
     "tropics.webp": "ab7eb54cb48351db5cd60eb44213585beacb22bb9ca61daca11e06f8f843389b",
     "new-game-button.css": "809b7373b34b775c9c13e8906d5de048a0fce382ed58675788bcd58fd65267ee",
@@ -60,10 +60,11 @@
     "game-toolbar.css": "6b006bfe0fda8aea944f2eea7745a0f3a0abcdc1523cc0fccb8f970cd934c237",
     "game-toolbar.js": "b295b9f361628f6b9ccfb1ac8f30860ad3b17abcda3b9feb303b05ad82094b0f",
     "contrast-control.css": "e94b022a57d9235064b7b4f5bd96aef7499acc1e5d811b8e0f98aed4a35c3c63",
-    "new-game-dialog.css": "f1b190460ccbaf0d654b81e0c418698a2882a481b8e91d2735ca622cf77c484a",
-    "new-game-dialog.js": "8ffcbb32d88565e5c228862af794003719f951bcffdac1a98111e08180e7a1af",
+    "new-game-dialog.css": "5a210bee1634fc67bb62f5bbc55b6defa3cf141f555fe48581b8968c7749b46c",
+    "new-game-dialog.js": "cb9cdf80a2d7f232564ac8fceae6fed380b16a80391943884057ff217d0ddcc0",
     "dialog-buttons.css": "76e66ba7f1fdc63161f491fd07b86866ba5946381cbf4ccf016855a2707c3d7c",
-    "scorecard.css": "a310a2ad1acdd96482421cceb1538b2212b63b2a3e1f8a70a9bedceded6b6b8e",
-    "scorecard.js": "f9001aaef4d42326c68556da81608d8b58da187bc73b66ea743c1ba6a819acb4"
+    "scorecard.css": "18a41bf868e18d7f6fd037ce679021bf8dca1eb0482bbd5a295f385e12b71b84",
+    "scorecard.js": "da621a7f257ba0e8a9d6c2aaf9a4d360353215ac4058bae4d1936f08fd8b1a28",
+    "player-avatar.js": "804c2d4fa33f59a8d8591973b1441311d07ea398217454747d47b97b866e11f9"
   }
 }

@@ -1,9 +1,9 @@
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, pendingTradeReturn, startMatch, suitOf, suits } from './engine.js?v=0.6.0';
 import { languages, translate } from './locale.js?v=0.11.0';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.15.0';
-import { bindBackup } from './backup-ui.js?v=0.15.0';
+import { bindBackup } from './backup-ui.js?v=0.15.1';
 import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
-import { bindSettingsDialog } from './shared-settings.js';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
@@ -512,9 +512,7 @@ function render() {
   for (const element of $('help').querySelectorAll('[data-rule]')) element.textContent = t(element.dataset.rule + ruleSuffix);
   $('rules-source').hash = ruleSuffix;
   for (const element of document.querySelectorAll('[data-label]')) element.setAttribute('aria-label', t(element.dataset.label));
-  const settingsLabel = prefs.language === 'pl' ? 'Ustawienia' : t('settings');
-  $('toolbar-settings-label').textContent = settingsLabel;
-  $('settings-button').setAttribute('aria-label', settingsLabel);
+  $('toolbar-settings-label').textContent = settings.render(prefs.language);
   updateNewGame({
     label: t('new'),
     startLabel: `${t('new')} (${[...currentVariant()].join('–')})`,
@@ -525,7 +523,6 @@ function render() {
   updateThemeTrigger(themeName(prefs.theme), t('theme'));
   $('speed').value = prefs.speed;
   $('large').checked = prefs.large;
-  $('undo-redo').checked = prefs.undoRedo;
   $('trick-history-enabled').checked = prefs.trickHistory;
   $('lock-avatar-editing').checked = prefs.avatarEditingLocked === true;
   $('lock-avatar-editing-label').textContent = avatarEditingText('label', prefs.language);
@@ -565,19 +562,20 @@ function openGallery() {
     preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=0.12.4`, label)
   });
 }
-for (const key of ['language', 'speed', 'large']) {
+for (const key of ['language', 'large']) {
   $(key).onchange = ({ target }) => {
     changePrefs({ [key]: target.type === 'checkbox' ? target.checked : target.value });
     render();
   };
 }
 $('contrast').onclick = () => { changePrefs({ contrast: !prefs.contrast }); render(); };
-$('undo-redo').onchange = ({ target }) => { changePrefs({ undoRedo: target.checked }); render(); };
-$('trick-history-enabled').onchange = ({ target }) => { changePrefs({ trickHistory: target.checked }); render(); };
-$('lock-avatar-editing').onchange = ({ target }) => {
-  changePrefs({ avatarEditingLocked: target.checked });
+function updateSetting(key, value) {
+  settings.showSaveResult(saveProfile({ ...prefs, [key]: value }));
   render();
-};
+}
+$('speed').onchange = ({ target }) => updateSetting('speed', target.value);
+$('trick-history-enabled').onchange = ({ target }) => updateSetting('trickHistory', target.checked);
+$('lock-avatar-editing').onchange = ({ target }) => updateSetting('avatarEditingLocked', target.checked);
 $('trick-history').addEventListener('toggle', renderTrickHistory);
 undoButtons.undo.onclick = () => restore('undo');
 undoButtons.redo.onclick = () => restore('redo');
@@ -601,11 +599,23 @@ newMatchDialog.querySelector('form').addEventListener('submit', event => {
   newMatch(variant);
 });
 const settingsButton = $('settings-button');
-bindSettingsDialog($('settings'), settingsButton);
-const renderBackup = bindBackup({
-  settings: $('settings'), getPrefs: () => prefs, getProgress: () => progress, getUnlocked: () => unlockedThemes, saveProfile, themes, t, render
+const settingsDialog = $('settings');
+const settings = mountSettingsDialog(settingsDialog, {
+  opener: settingsButton,
+  onOpen: () => clearTimeout(timer),
+  restoreFocus: () => GamesChestToolbar.focus(settingsButton),
+  undoRedo: {
+    read: () => prefs.undoRedo,
+    write: checked => updateSetting('undoRedo', checked),
+    description: language => undoRedoText('helpUndo', language)
+  },
+  backupScope: language => translate('backupScope', language)
 });
-for (const [trigger, dialog] of [[settingsButton, $('settings')], [$('help-button'), $('help')], [$('my-progress'), $('progress-dialog')]]) {
+const renderBackup = bindBackup({
+  settings: settingsDialog, controls: settings.backup,
+  getPrefs: () => prefs, getProgress: () => progress, getUnlocked: () => unlockedThemes, saveProfile, themes, t, render
+});
+for (const [trigger, dialog] of [[$('help-button'), $('help')], [$('my-progress'), $('progress-dialog')]]) {
   trigger.onclick = () => { clearTimeout(timer); dialog.showModal(); };
 }
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', schedule);
