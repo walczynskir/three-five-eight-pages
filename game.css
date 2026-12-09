@@ -60,7 +60,7 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 .seat[data-player="2"] { top: 8px; right: 5%; }
 .seat[data-player="0"] { bottom: 36px; left: 50%; translate: -50%; }
 .seat-avatar { position: relative; display: grid; place-items: center; inline-size: 48px; block-size: 48px; border: 1px solid var(--gc-theme-panel-line, #aac8b4); border-radius: 50%; pointer-events: auto; }
-.seat.current .seat-avatar { outline: 2px solid var(--gc-theme-current, #edce7b); outline-offset: 2px; }
+.seat-avatar > .gc-player-turn-avatar { inline-size: 100%; block-size: 100%; }
 .seat .player-avatar-button { position: relative; min-block-size: 0; inline-size: 100%; block-size: 100%; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font-weight: 750; }
 .seat .player-avatar-button img { inline-size: 100%; block-size: 100%; border-radius: 50%; object-fit: cover; }
 .seat .player-avatar-button > .player-avatar-portrait { object-fit: contain; }

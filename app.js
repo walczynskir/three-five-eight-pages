@@ -1,3 +1,4 @@
+import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js';
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, pendingTradeReturn, startMatch, suitOf, suits } from './engine.js?v=0.6.0';
 import { languages, translate } from './locale.js?v=0.11.0';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.15.0';
@@ -273,9 +274,11 @@ function renderSeats() {
   $('seats').replaceChildren(...[0, 1, 2].map(player => {
     const seat = node('div', null, 'seat');
     seat.dataset.player = player;
-    seat.classList.toggle('current', game.turn === player && ['play', 'collect', 'trade', 'trade-return', 'trump', 'discard'].includes(game.phase));
     const avatar = node('div', null, 'seat-avatar gc-theme-panel');
-    avatar.append(avatars.avatar(player));
+    if (game.turn === player && ['play', 'collect', 'trade', 'trade-return', 'trump', 'discard'].includes(game.phase)) {
+      avatar.setAttribute('aria-current', 'true');
+    }
+    avatar.append(withPlayerTurnIndicator(avatars.avatar(player)));
     const figure = node('bdi', `${game.leads[player]} / ${game.targets[player]}`, 'quota gc-theme-panel');
     figure.setAttribute('aria-label', `${t('tricks')} ${game.leads[player]} · ${t('target')} ${game.targets[player]}`);
     seat.append(avatar, node('bdi', name(player), 'player-name gc-theme-panel'), figure);
