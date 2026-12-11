@@ -24,7 +24,7 @@ button, summary { cursor: pointer; touch-action: manipulation; }
 button:disabled { opacity: .58; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .primary { font-weight: 700; background: var(--accent); color: var(--palette-primary-ink, white); }
-main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
+.gc-game-page { --gc-page-max-width: 740px; --gc-page-inline-inset: 10px; }
 .masthead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding-block: 10px; }
 .masthead h1 { display: flex; gap: 7px; align-items: center; margin: 0; font: bold clamp(1.3rem, 5vw, 2rem)/1 Georgia, serif; white-space: nowrap; }
 .accessibility { display: flex; align-items: center; gap: 7px; }
@@ -37,7 +37,7 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 .game-toolbar button { white-space: nowrap; }
 .game-tools button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
 @media (max-width: 360px) {
-  main, .game-footer { width: calc(100% - 12px); }
+  .gc-game-page { --gc-page-inline-inset: 6px; }
   .masthead h1 img { inline-size: 27px; block-size: 27px; }
   .accessibility { gap: 3px; }
   header:not([data-gc-game-header]) #contrast { font-size: .79em; }
@@ -171,10 +171,11 @@ dialog::backdrop { background: #061a16a0; }
 }
 .match-variants label:has(input:checked) { background: var(--wash); border-color: var(--accent); }
 .match-variants input { accent-color: var(--accent); }
-.focus-game :is(.masthead, .game-footer, .game-install), .focus-game #my-progress { display: none; }
-.focus-game main {
-  display: flow-root;
-  padding-block-start: env(safe-area-inset-top);
+.gc-game-page.focus-game {
+  --gc-page-fullscreen-inset: 0px;
+  --gc-page-fullscreen-gap: 0px;
+  --gc-page-fullscreen-inline-inset: var(--gc-page-inline-inset);
+  --gc-page-fullscreen-max-width: var(--gc-page-max-width);
 }
 .focus-game main:has(#trick-history:not([hidden])) { --history-space: calc(1.35em + 13px); }
 .focus-game .game-details > :is(#score, #trick-history) { padding-block: 3px; }

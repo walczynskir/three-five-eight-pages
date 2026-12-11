@@ -602,7 +602,8 @@ $('trick-history').addEventListener('toggle', renderTrickHistory);
 undoButtons.undo.onclick = () => restore('undo');
 undoButtons.redo.onclick = () => restore('redo');
 $('fullscreen').onclick = () => {
-  document.body.classList.toggle('focus-game');
+  const fullscreen = document.body.classList.toggle('focus-game');
+  document.body.toggleAttribute('data-gc-page-fullscreen', fullscreen);
   window.scrollTo(0, 0);
   renderFullscreen();
 };
