@@ -8,6 +8,8 @@ const sortHand = hand => hand.sort((a, b) => deck.indexOf(a) - deck.indexOf(b));
 
 export const defaultVariant = '358';
 export const canadianVariant = '952';
+export const computerDifficulties = ['easy', 'medium', 'hard'];
+export const normalizeDifficulty = value => computerDifficulties.includes(value) ? value : 'medium';
 
 export function targetsFor(dealer, variant = defaultVariant) {
   const targets = variant === canadianVariant ? [9, 5, 2] : [8, 5, 3];
@@ -211,21 +213,119 @@ export function applyAction(game, action, random = Math.random) {
   return updated;
 }
 
-export function computerAction(game) {
+function randomCards(cards, count, random) {
+  const pool = cards.slice();
+  return Array.from({ length: count }, () => pool.splice(Math.floor(random() * pool.length), 1)[0]);
+}
+
+function rolloutCard(hand, trick, unseen, trump) {
+  const legal = legalCards(hand, trick);
+  const value = card => rankOf(card) + (suitOf(card) === trump ? ranks.length : 0);
+  const cheapest = legal.reduce((best, card) => value(card) < value(best) ? card : best);
+  if (!trick.length) {
+    const masters = legal.filter(card => suitOf(card) !== trump && !unseen.some(higher =>
+      suitOf(higher) === suitOf(card) && rankOf(higher) > rankOf(card) && !hand.includes(higher)));
+    return masters.reduce((best, card) => best === null || value(card) > value(best) ? card : best, null) ?? cheapest;
+  }
+  const lead = suitOf(trick[0].card);
+  const best = Math.max(...trick.map(play => strength(play.card, lead, trump)));
+  const beating = legal.filter(card => strength(card, lead, trump) > best);
+  if (!beating.length) return cheapest;
+  const honors = trick.length === 1 ? beating.filter(card => suitOf(card) === lead && rankOf(card) >= 9) : [];
+  if (honors.length) return honors.reduce((highest, card) => value(card) > value(highest) ? card : highest);
+  return beating.reduce((lowest, card) => value(card) < value(lowest) ? card : lowest);
+}
+
+function rollout(hands, trick, turn, trump, first, available) {
+  let player = turn;
+  let cards = trick.slice();
+  let card = first;
+  let tricksWon = 0;
+  const unseen = available.slice();
+  while (card) {
+    removeCards(hands[player], [card]);
+    removeCards(unseen, [card]);
+    cards.push({ player, card });
+    if (cards.length === 3) {
+      player = trickWinner(cards, trump);
+      if (player === turn) tricksWon++;
+      cards = [];
+    } else {
+      player = nextSeat(player);
+    }
+    card = hands[player].length ? rolloutCard(hands[player], cards, unseen, trump) : null;
+  }
+  return tricksWon;
+}
+
+function chooseHardCard(hand, trick, tricks, turn, trump, legal, random) {
+  if (legal.length === 1) return legal[0];
+  // Sample hidden hands using only the cards seen and suits shown void in this deal.
+  const playedTricks = [...tricks.map(taken => taken.cards), trick];
+  const seen = new Set(playedTricks.flat().map(play => play.card));
+  const available = deck.filter(card => !seen.has(card));
+  const unseen = available.filter(card => !hand.includes(card));
+  const voidSuits = Array.from({ length: 3 }, () => new Set());
+  for (const [lead, ...following] of playedTricks) {
+    if (!lead) continue;
+    for (const { player, card } of following) {
+      if (suitOf(card) !== suitOf(lead.card)) voidSuits[player].add(suitOf(lead.card));
+    }
+  }
+  const opponents = [nextSeat(turn), nextSeat(nextSeat(turn))];
+  const sizes = opponents.map(player => hand.length - Number(trick.some(play => play.player === player)));
+  const [first, second] = opponents.map(player => voidSuits[player]);
+  const onlyFirst = unseen.filter(card => !first.has(suitOf(card)) && second.has(suitOf(card)));
+  const onlySecond = unseen.filter(card => first.has(suitOf(card)) && !second.has(suitOf(card)));
+  const either = unseen.filter(card => !first.has(suitOf(card)) && !second.has(suitOf(card)));
+  const scores = legal.map(card => ({ card, tricks: 0 }));
+  for (let sample = 0; sample < 12; sample++) {
+    // Place constrained cards first, then fill the remaining seats from the shared pool.
+    const hands = [];
+    hands[turn] = hand;
+    hands[opponents[0]] = randomCards(onlyFirst, Math.min(onlyFirst.length, sizes[0]), random);
+    hands[opponents[1]] = randomCards(onlySecond, Math.min(onlySecond.length, sizes[1]), random);
+    const common = randomCards(either, either.length, random);
+    for (const [index, player] of opponents.entries()) {
+      hands[player].push(...common.splice(0, sizes[index] - hands[player].length));
+    }
+    for (const entry of scores) {
+      entry.tricks += rollout(hands.map(cards => cards.slice()), trick, turn, trump, entry.card, available);
+    }
+  }
+  return scores.reduce((best, entry) => entry.tricks > best.tricks ? entry : best).card;
+}
+
+export function computerAction(game, difficulty = 'medium', random = Math.random) {
   const { phase, turn, hands, trick, trump } = game;
   const hand = hands[turn];
+  const easy = difficulty === 'easy';
+  const hard = difficulty === 'hard';
   const values = card => rankOf(card) + (suitOf(card) === trump ? 16 : 0);
   const cheapest = cards => cards.slice().sort((a, b) => values(a) - values(b));
-  if (phase === 'trade') return { type: 'offer', cards: cheapest(hand).slice(0, activeTrade(game).count) };
+  if (phase === 'trade') {
+    const { count } = activeTrade(game);
+    return { type: 'offer', cards: easy ? randomCards(hand, count, random) : cheapest(hand).slice(0, count) };
+  }
   if (phase === 'trump') {
+    if (easy) return { type: 'trump', suit: randomCards(suits, 1, random)[0] };
     const power = suit => hand.filter(card => suitOf(card) === suit)
-      .reduce((total, card) => total + 4 + Math.max(0, rankOf(card) - 6), 0);
+      .reduce((total, card) => total + 4 + Math.max(0, rankOf(card) - 6) * (hard ? 1.5 : 1), 0);
     return { type: 'trump', suit: suits.reduce((best, suit) => power(suit) > power(best) ? suit : best) };
   }
-  if (phase === 'discard') return { type: 'discard', cards: cheapest(hand).slice(0, 4) };
+  if (phase === 'discard') {
+    if (easy) return { type: 'discard', cards: randomCards(hand, 4, random) };
+    if (hard) {
+      const discardValue = card => values(card) + hand.filter(other => suitOf(other) === suitOf(card)).length;
+      return { type: 'discard', cards: hand.slice().sort((a, b) => discardValue(a) - discardValue(b)).slice(0, 4) };
+    }
+    return { type: 'discard', cards: cheapest(hand).slice(0, 4) };
+  }
   if (phase !== 'play') return null;
 
   const legal = cheapest(legalCards(hand, trick));
+  if (easy) return { type: 'play', card: randomCards(legal, 1, random)[0] };
+  if (hard) return { type: 'play', card: chooseHardCard(hand, trick, game.tricks, turn, trump, legal, random) };
   if (!trick.length) {
     const played = game.tricks.flatMap(taken => taken.cards.map(play => play.card));
     const top = legal.filter(card => suitOf(card) !== trump && deck.every(higher =>

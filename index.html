@@ -32,7 +32,7 @@
   <script defer src="vendor/games-chest-ui/new-game-button.js?v=0.9.0"></script>
   <script defer src="vendor/games-chest-ui/game-toolbar.js?v=0.12.1"></script>
   <script defer src="vendor/games-chest-ui/new-game-dialog.js?v=0.40.0"></script>
-  <script type="module" src="app.js?v=0.16.5"></script>
+  <script type="module" src="app.js?v=0.17.0"></script>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="358.games-chest.com,walczynskir.github.io" data-tag="358" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 <script defer src="vendor/games-chest-ui/shared-welcome.js?v=0.25.0" data-game="358"></script>
 <script src="vendor/games-chest-ui/shared-theme-gallery.js?v=0.31.0"></script>
@@ -128,6 +128,16 @@
         <fieldset class="settings-section"><legend data-copy="rules"></legend>
           <div class="setting-item">
             <div class="setting-row">
+              <label for="difficulty"><span class="setting-caption"><span data-copy="difficulty"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
+              <button type="button" class="setting-info gc-dialog-button" aria-controls="difficulty-note" aria-expanded="false" data-label="info">ⓘ</button>
+            </div>
+            <div class="setting-select">
+              <select id="difficulty"><option value="easy" data-copy="easy"></option><option value="medium" data-copy="medium"></option><option value="hard" data-copy="hard"></option></select>
+            </div>
+            <p id="difficulty-note" class="setting-description" data-copy="difficultyDetail" hidden></p>
+          </div>
+          <div class="setting-item">
+            <div class="setting-row">
               <label for="speed"><span class="setting-caption"><span data-copy="speed"></span><small class="setting-timing" data-copy="immediate"></small></span></label>
               <button type="button" class="setting-info gc-dialog-button" aria-controls="speed-note" aria-expanded="false" data-label="info">ⓘ</button>
             </div>
@@ -195,7 +205,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.16.6</span>
+    <span id="footer-version" translate="no">v0.17.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

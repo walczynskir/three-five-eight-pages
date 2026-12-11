@@ -1,8 +1,8 @@
 import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js';
-import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.6.0';
-import { languages, translate } from './locale.js?v=0.16.5';
-import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.15.0';
-import { bindBackup } from './backup-ui.js?v=0.15.1';
+import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, normalizeDifficulty, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.17.0';
+import { languages, translate } from './locale.js?v=0.17.0';
+import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.17.0';
+import { bindBackup } from './backup-ui.js?v=0.17.0';
 import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.31.1';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
@@ -35,13 +35,19 @@ function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
 }
 function createMatch(variant = defaultVariant) {
-  return { id: crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'), game: startMatch(Math.random, variant), started: false };
+  return {
+    id: crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),
+    game: startMatch(Math.random, variant),
+    difficulty: prefs.difficulty,
+    started: false
+  };
 }
 
 const storedProfile = load(profileKey, {});
 let prefs = { ...defaultPrefs, ...(storedProfile.prefs ?? load(prefsKey, {})) };
 if (!languages.includes(prefs.language)) prefs.language = defaultPrefs.language;
 if (!themes.includes(prefs.theme)) prefs.theme = defaultPrefs.theme;
+prefs.difficulty = normalizeDifficulty(prefs.difficulty);
 const storedResults = storedProfile.results ?? load(progressKey, {});
 let progress = validResults(storedResults) ? storedResults : {};
 let unlockedThemes = earnedThemes(progress, storedProfile.unlockedThemes ?? [prefs.theme]);
@@ -49,7 +55,7 @@ const themeAvailable = id => themes.includes(id) && (!Object.hasOwn(themeRewards
 const themeName = id => GamesChestThemeGallery.catalogue.name(
   ({ herbal: 'sage', 'night-sky': 'navy' })[id] ?? id, prefs.language);
 const { undoHistory: savedHistory, ...savedMatch } = load(matchKey, null) ?? createMatch();
-let match = savedMatch;
+let match = { ...savedMatch, difficulty: normalizeDifficulty(savedMatch.difficulty) };
 let game = match.game;
 const undoHistory = createUndoHistory(savedHistory);
 const undoButtons = { undo: $('undo'), redo: $('redo') };
@@ -97,6 +103,7 @@ function saveMatch() {
 function saveProfile(settings, results = progress, restoredThemes = []) {
   const latest = load(profileKey, {});
   const updatedPrefs = { ...defaultPrefs, ...(settings ?? latest.prefs ?? prefs) };
+  updatedPrefs.difficulty = normalizeDifficulty(updatedPrefs.difficulty);
   const merged = mergeResults(validResults(latest.results) ? latest.results : progress, results);
   const unlocked = earnedThemes(merged, [...unlockedThemes, ...(latest.unlockedThemes ?? []), ...restoredThemes]);
   if (!save(profileKey, { prefs: updatedPrefs, results: merged, unlockedThemes: unlocked })) return false;
@@ -169,7 +176,7 @@ function schedule() {
   if (game.turn === 0 || !['trade', 'trump', 'discard', 'play'].includes(game.phase) || document.querySelector('dialog[open]')) return;
   const position = game;
   timer = setTimeout(() => {
-    if (game === position && !document.querySelector('dialog[open]')) act(computerAction(position), false);
+    if (game === position && !document.querySelector('dialog[open]')) act(computerAction(position, match.difficulty), false);
   }, speeds[prefs.speed] ?? speeds.normal);
 }
 
@@ -527,6 +534,7 @@ function render() {
   });
   $('language').value = prefs.language;
   updateThemeTrigger(themeName(prefs.theme), t('theme'));
+  $('difficulty').value = prefs.difficulty;
   $('speed').value = prefs.speed;
   $('large').checked = prefs.large;
   $('trick-history-enabled').checked = prefs.trickHistory;
@@ -580,6 +588,7 @@ function updateSetting(key, value) {
   render();
 }
 $('speed').onchange = ({ target }) => updateSetting('speed', target.value);
+$('difficulty').onchange = ({ target }) => updateSetting('difficulty', normalizeDifficulty(target.value));
 $('trick-history-enabled').onchange = ({ target }) => updateSetting('trickHistory', target.checked);
 $('lock-avatar-editing').onchange = ({ target }) => updateSetting('avatarEditingLocked', target.checked);
 $('trick-history').addEventListener('toggle', renderTrickHistory);

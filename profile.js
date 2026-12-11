@@ -1,4 +1,5 @@
-import { languages } from './locale.js?v=0.7.0';
+import { languages } from './locale.js?v=0.17.0';
+import { computerDifficulties } from './engine.js?v=0.17.0';
 import { themeRewards } from './themes.js?v=0.12.4';
 
 
@@ -8,7 +9,7 @@ const outcomes = ['win', 'loss', 'abandoned'];
 
 export const profileKey = 'games-chest-358.profile.v1';
 export const defaultPrefs = {
-  language: 'pl', theme: 'classic', large: false, contrast: false, speed: 'normal',
+  language: 'pl', theme: 'classic', large: false, contrast: false, speed: 'normal', difficulty: 'medium',
   undoRedo: false, trickHistory: false, avatarEditingLocked: false, names: ['', '', '']
 };
 
@@ -42,9 +43,14 @@ export const legacyBackupSchema = {
       new Set(value.unlockedThemes).size === value.unlockedThemes.length)
 };
 
-export const backupSchema = {
+export const previousBackupSchema = {
   ...legacyBackupSchema,
   options: { ...legacyBackupSchema.options, avatarEditingLocked: boolean }
+};
+
+export const backupSchema = {
+  ...previousBackupSchema,
+  options: { ...previousBackupSchema.options, difficulty: value => computerDifficulties.includes(value) }
 };
 
 export function mergeResults(local, imported) {
