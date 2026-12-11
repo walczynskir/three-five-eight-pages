@@ -74,6 +74,9 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 .mini-back + .mini-back { margin-inline-start: -16px; }
 .felt { display: grid; place-items: center; inline-size: min(94%, 520px); block-size: 57%; margin-block-start: 7px; }
 .table-prompt { align-self: end; grid-area: 1/1; margin: 0 5px 6px; text-align: center; font-size: clamp(.74rem, 3.1vw, .92rem); font-weight: 700; z-index: 0; }
+.table-prompt.trade-prompt { display: flex; gap: .3em; max-inline-size: calc(100% - 10px); }
+.trade-prompt-label { flex-shrink: 0; max-inline-size: 100%; }
+.trade-prompt-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .felt, .table-prompt { grid-area: 1/1; }
 .trick { display: grid; direction: ltr; align-content: center; justify-content: center; grid-template: repeat(2, calc(var(--card-height) * .68)) / repeat(2, calc(var(--card-width) * .83)); pointer-events: none; }
 .card { position: relative; display: grid; align-content: start; justify-items: start; inline-size: var(--card-width); block-size: var(--card-height); border: 1px solid #aeb6a8; border-radius: 6px; background: #fff9e9; color: #162f26; box-shadow: 0 2px 4px #0003; padding: 3px; font-size: clamp(.76rem, 3.3vw, 1rem); line-height: 1.02; }

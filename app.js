@@ -1,6 +1,6 @@
 import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js';
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, normalizeDifficulty, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.17.0';
-import { languages, translate } from './locale.js?v=0.17.0';
+import { languages, translate } from './locale.js?v=0.17.1';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.17.0';
 import { bindBackup } from './backup-ui.js?v=0.17.0';
 import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
@@ -76,7 +76,6 @@ let timer;
 let animatedCard;
 let tablePress;
 const t = key => undoRedoText(key, prefs.language) ?? translate(key, prefs.language);
-const format = (key, values) => t(key).replace(/\{(\w+)\}/g, (_, field) => values[field]);
 const defaultName = index => t(['you', 'west', 'east'][index]);
 const name = index => prefs.names[index] || defaultName(index);
 const label = card => prefs.language === 'pl' ? card.replace(/^J/, 'W').replace(/^Q/, 'D') : card;
@@ -405,6 +404,7 @@ function renderHeader() {
     const symbol = node('strong', game.trump, ['♦', '♥'].includes(game.trump) ? 'red' : '');
     $('trump').append(`${t('trump')} `, symbol);
   }
+  const trading = game.phase === 'trade' && game.turn === 0;
   let hint;
   if (game.phase === 'finished') hint = game.winner === 0 ? t('youWinMatch') : `${t('endMatch')} · ${name(game.winner)}`;
   else if (game.phase === 'round') hint = t('nextDealHint');
@@ -415,9 +415,16 @@ function renderHeader() {
   else if (game.turn !== 0) hint = `${name(game.turn)} · ${t('thinking')}`;
   else if (game.phase === 'trump') hint = t('chooseTrump');
   else if (game.phase === 'discard') hint = t(canadian ? 'discard' : 'discardPrompt');
-  else if (game.phase === 'trade') hint = format('tradePrompt', { name: name(activeTrade(game).to) });
+  else if (trading) hint = t('tradePrompt');
   else hint = t('yourPlay');
-  $('table-prompt').textContent = hint;
+  const prompt = $('table-prompt');
+  prompt.classList.toggle('trade-prompt', trading);
+  if (trading) {
+    prompt.replaceChildren(node('span', `${hint} · `, 'trade-prompt-label'),
+      node('bdi', name(activeTrade(game).to), 'trade-prompt-name'));
+  } else {
+    prompt.textContent = hint;
+  }
   $('table-action').hidden = !pauses.includes(game.phase);
   $('table-action').setAttribute('aria-label', hint);
   if (game.phase === 'kitty-summary' || game.phase === 'trade-summary') $('table-action').setAttribute('aria-describedby', 'notices');
