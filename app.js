@@ -1,6 +1,6 @@
 import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js';
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.6.0';
-import { languages, translate } from './locale.js?v=0.11.0';
+import { languages, translate } from './locale.js?v=0.16.5';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.15.0';
 import { bindBackup } from './backup-ui.js?v=0.15.1';
 import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
