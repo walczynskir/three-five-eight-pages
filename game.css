@@ -127,7 +127,6 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 .hand-panel { padding: 6px 6px 9px; }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .actions:not(:empty) { margin-block-end: 6px; }
-.suit-choice { min-inline-size: 44px; font-size: 1.36rem; line-height: 1.05; }
 .hand { display: grid; direction: ltr; inline-size: min(100% - 4px, calc(var(--gaps) * (var(--card-width) - 7px) + var(--card-width))); margin-inline: auto; grid-template-columns: repeat(var(--gaps), minmax(0, 1fr)) var(--card-width); min-block-size: calc(var(--card-height) + 5px); align-content: center; }
 .hand:has(> :only-child) { inline-size: var(--card-width); grid-template-columns: var(--card-width); }
 .hand:has(> .primary:only-child) { inline-size: 100%; grid-template-columns: minmax(0, 1fr); justify-items: center; }
@@ -195,7 +194,6 @@ dialog::backdrop { background: #061a16a0; }
   .focus-game .round-header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; padding-block: 0 2px; }
   .focus-game .hand-panel { align-self: center; min-inline-size: 0; padding-inline: 3px; }
   .focus-game .actions { gap: 3px; }
-  .focus-game .suit-choice { inline-size: 44px; padding-inline: 0; }
   .focus-game .hand { grid-template-columns: repeat(min(var(--gaps), 7), minmax(0, 1fr)) var(--card-width); row-gap: 6px; }
   .focus-game .hand-with-kitty { grid-template-columns: repeat(9, minmax(0, 1fr)) var(--card-width); }
   .focus-game .hand .card { rotate: none; translate: none; }

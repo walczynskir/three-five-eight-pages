@@ -1,5 +1,5 @@
 import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js';
-import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, pendingTradeReturn, startMatch, suitOf, suits } from './engine.js?v=0.6.0';
+import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.6.0';
 import { languages, translate } from './locale.js?v=0.11.0';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.15.0';
 import { bindBackup } from './backup-ui.js?v=0.15.1';
@@ -8,6 +8,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
+import { createTrumpPicker } from './vendor/games-chest-ui/trump-picker.js?v=0.39.0';
 
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
@@ -372,11 +373,13 @@ function renderHand(focusCard) {
     button.setAttribute('aria-describedby', 'notices');
     actions.append(button);
   } else if (isHuman && game.phase === 'trump') {
-    actions.append(...suits.map(suit => {
-      const button = actionButton(suit, () => act({ type: 'trump', suit }), 'suit-choice');
-      button.classList.toggle('red', ['♦', '♥'].includes(suit));
-      button.setAttribute('aria-label', `${t('trump')} ${suit}`);
-      return button;
+    actions.append(createTrumpPicker({
+      label: t('chooseTrump'),
+      language: prefs.language,
+      onChoose(suit) {
+        act({ type: 'trump', suit });
+        if (game.phase === 'discard') hand.querySelector('button:enabled')?.focus({ preventScroll: true });
+      },
     }));
   } else if (game.phase === 'finished') {
     hand.append(actionButton(t('new'), openNewMatch, 'primary gc-theme-action'));
