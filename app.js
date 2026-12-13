@@ -452,7 +452,20 @@ function renderScores() {
     }))
   });
   const counts = progressCounts(progress);
-  $('win-count').textContent = numberFormat().format(counts.wins);
+  const rewardIds = Object.keys(themeRewards);
+  const next = rewardIds.find(id => !themeAvailable(id));
+  const rule = themeRewards[next];
+  paintProgressOverview({
+    language: prefs.language,
+    primary: { kind: 'wins', count: counts.wins },
+    rewards: {
+      unlocked: rewardIds.filter(themeAvailable).length, total: rewardIds.length,
+      next: rule && {
+        name: themeName(next), count: counts[rule.metric], goal: rule.goal,
+        detail: rule.metric === 'wins' ? t('wins') : GamesChestThemeGallery.completed
+      }
+    }
+  });
   $('metrics').replaceChildren(...Object.entries(counts).flatMap(([key, count]) =>
     [node('dt', t(key)), node('dd', numberFormat().format(count))]));
 }
@@ -638,7 +651,11 @@ const renderBackup = bindBackup({
   settings: settingsDialog, controls: settings.backup,
   getPrefs: () => prefs, getProgress: () => progress, getUnlocked: () => unlockedThemes, saveProfile, themes, t, render
 });
-for (const [trigger, dialog] of [[$('help-button'), $('help')], [$('my-progress'), $('progress-dialog')]]) {
+const paintProgressOverview = GamesChestProgressOverview.mount({
+  trigger: $('my-progress'), dialog: $('progress-dialog'),
+});
+
+for (const [trigger, dialog] of [[$('help-button'), $('help')]]) {
   trigger.onclick = () => { clearTimeout(timer); dialog.showModal(); };
 }
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', schedule);

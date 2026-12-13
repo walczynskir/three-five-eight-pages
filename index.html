@@ -17,8 +17,8 @@
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-settings.css?v=0.50.0"><link rel="stylesheet" href="vendor/games-chest-ui/shared-footer.css">
   <link rel="stylesheet" href="shared-undo-redo.css?v=0.2.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css"><link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=0.29.0"><link rel="stylesheet" href="games-chest-menu.css?v=0.14.3">
-  <link rel="stylesheet" href="card-backs.css"><link rel="stylesheet" href="progress-bar.css?v=0.13.5">
-  <link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="vendor/games-chest-ui/shared-victory.css">
+  <link rel="stylesheet" href="card-backs.css"><link rel="stylesheet" href="progress-bar.css?v=1.1.0">
+  <link rel="stylesheet" href="vendor/games-chest-ui/shared-victory.css">
   <link rel="stylesheet" href="game.css?v=0.17.3"><link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.25.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/new-game-button.css?v=0.26.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/game-toolbar.css?v=0.25.1">
@@ -32,7 +32,7 @@
   <script defer src="vendor/games-chest-ui/new-game-button.js?v=0.9.0"></script>
   <script defer src="vendor/games-chest-ui/game-toolbar.js?v=0.12.1"></script>
   <script defer src="vendor/games-chest-ui/new-game-dialog.js?v=0.40.0"></script>
-  <script type="module" src="app.js?v=0.17.3"></script>
+  <script type="module" src="app.js?v=1.1.0"></script>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="358.games-chest.com,walczynskir.github.io" data-tag="358" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 <script defer src="vendor/games-chest-ui/shared-welcome.js?v=0.50.0"></script>
 <script defer src="welcome-content.js"></script>
@@ -47,6 +47,8 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/scorecard.css?v=0.36.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/trump-picker.css?v=0.39.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-page.css?v=0.41.0">
+<link rel="stylesheet" href="vendor/games-chest-ui/progress-overview.css">
+<script src="vendor/games-chest-ui/progress-overview.js"></script>
 </head>
 <body class="gc-theme-scene-page gc-game-page" data-gc-page-scroll="document">
 <header data-gc-page-part="header" class="masthead gc-theme-header" data-gc-game-header>
@@ -58,10 +60,7 @@
   </div>
 </header>
 <main class="gc-game-page__main">
-  <button id="my-progress" data-gc-page-part="progress" class="progress-bar" aria-haspopup="dialog" aria-controls="progress-dialog">
-    <strong id="progress-name" data-copy="myProgress"></strong><span class="progress-count">🏆 <bdi id="win-count">0</bdi></span>
-    <span class="progress-chevron" aria-hidden="true">›</span>
-  </button>
+  <button id="my-progress" data-gc-page-part="progress" aria-haspopup="dialog" aria-controls="progress-dialog"></button>
   <nav class="game-toolbar" data-gc-page-part="toolbar" data-label="controls">
     <div id="new-game-controls" translate="no"></div>
     <div class="game-tools"><button id="game-picker-button" data-gc-action="games" type="button" aria-haspopup="dialog" aria-controls="game-picker" aria-label="Inne gry" translate="no">
@@ -182,8 +181,7 @@
       </div>
     </form>
   </dialog>
-  <dialog id="progress-dialog" class="progress-summary" aria-labelledby="progress-title">
-    <form method="dialog" class="dialog-heading"><h2 id="progress-title" data-copy="myProgress"></h2><button data-label="close" autofocus class="gc-dialog-button gc-dialog-close">×</button></form>
+  <dialog id="progress-dialog" aria-labelledby="progress-title">
     <dl id="metrics"></dl>
   </dialog>
 <dialog id="game-picker" aria-labelledby="game-picker-title" translate="no">
@@ -207,7 +205,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.0.1</span>
+    <span id="footer-version" translate="no">v1.1.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
