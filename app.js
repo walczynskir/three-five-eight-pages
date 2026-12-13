@@ -655,9 +655,14 @@ const paintProgressOverview = GamesChestProgressOverview.mount({
   trigger: $('my-progress'), dialog: $('progress-dialog'),
 });
 
-for (const [trigger, dialog] of [[$('help-button'), $('help')]]) {
-  trigger.onclick = () => { clearTimeout(timer); dialog.showModal(); };
-}
+const renderHelp = GamesChestHelpDialog.mount($('help'), {
+  opener: $('help-button'),
+  beforeOpen: () => {
+    clearTimeout(timer);
+    renderHelp({ heading: t('help'), closeLabel: t('close') });
+  },
+  restoreFocus: () => GamesChestToolbar.focus($('help-button')),
+});
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', schedule);
 $('game-picker-button').addEventListener('click', () => clearTimeout(timer));
 if (unlockedThemes.length && !storedProfile.unlockedThemes) saveProfile(prefs);
