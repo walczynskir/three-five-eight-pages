@@ -1,5 +1,5 @@
 import { themeRewards } from './themes.js?v=0.12.4';
-import { backupSchema, earnedThemes, legacyBackupSchema, mergeResults, previousBackupSchema, progressCounts } from './profile.js?v=0.17.0';
+import { backupSchema, earnedThemes, legacyBackupSchema, mergeResults, previousBackupSchema, progressCounts } from './profile.js?v=1.2.0';
 
 export function bindBackup({ settings, controls, getPrefs, getProgress, getUnlocked, saveProfile, themes, t, render }) {
   const $ = id => document.getElementById(id);

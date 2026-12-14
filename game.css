@@ -154,8 +154,12 @@ summary { font-weight: 700; }
 .history-cards .took-trick { font-weight: 750; }
 .history-cards .card { inline-size: 32px; block-size: 44px; }
 .history-cards .win-mark { inline-size: 13px; block-size: 13px; font-size: .72rem; }
-#metrics { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-#metrics dd { margin: 0; font-weight: 700; }
+.progress-metrics { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.progress-metrics dd { margin: 0; font-weight: 700; }
+#progress-by-variant { --gc-scorecard-category-width: 33%; }
+#progress-by-variant .gc-scorecard + .gc-scorecard { margin-block-start: 1rem; }
+#progress-unclassified { margin-block-start: 1rem; }
+#progress-unclassified-title { margin: 0; font-size: 1em; }
 dialog { max-inline-size: min(32rem, calc(100% - 24px)); inline-size: 100%; max-block-size: 90dvh; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); padding: 14px; }
 dialog::backdrop { background: #061a16a0; }
 .dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-block-end: 10px; }

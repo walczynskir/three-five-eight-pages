@@ -67,6 +67,8 @@ const shared = {
   matches: ["Ukończone partie","Completed matches","Abgeschlossene Partien","Partidas completadas","Parties terminées","Partite completate","Завершені партії","المباريات المكتملة","पूरे हुए खेल","已完成的对局"],
   wins: ["Wygrane","Wins","Siege","Victorias","Victoires","Vittorie","Перемоги","مرات الفوز","जीत","胜局"],
   losses: ["Przegrane","Losses","Niederlagen","Derrotas","Défaites","Sconfitte","Поразки","الخسائر","हार","败局"],
+  completedShort: ["Ukończone","Completed","Beendet","Completadas","Terminées","Completate","Завершені","المكتملة","पूरे हुए","已完成"],
+  unclassifiedResults: ["Wyniki bez zapisanego wariantu i poziomu","Results without a recorded variant and level","Ergebnisse ohne gespeicherte Variante und Stufe","Resultados sin variante ni nivel registrados","Résultats sans variante ni niveau enregistrés","Risultati senza variante e livello registrati","Результати без збереженого варіанта й рівня","نتائج بلا نسخة ومستوى مسجلين","बिना दर्ज प्रकार और स्तर वाले नतीजे","未记录玩法和难度的结果"],
   saveMatchError: ["Nie udało się zapisać partii.","Could not save your match.","Spiel konnte nicht gespeichert werden.","No se pudo guardar la partida.","Impossible d’enregistrer la partie.","Impossibile salvare la partita.","Не вдалося зберегти партію.","تعذّر حفظ المباراة.","खेल सहेजा नहीं जा सका।","无法保存对局。"],
 };
 

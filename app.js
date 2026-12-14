@@ -1,8 +1,8 @@
 import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js';
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, normalizeDifficulty, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.17.0';
-import { languages, translate } from './locale.js?v=0.17.1';
-import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.17.0';
-import { bindBackup } from './backup-ui.js?v=0.17.0';
+import { languages, translate } from './locale.js?v=1.2.0';
+import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressBreakdown, progressCounts, readProfileResults, validResults, writeProfileResults } from './profile.js?v=1.2.0';
+import { bindBackup } from './backup-ui.js?v=1.2.0';
 import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.1';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
@@ -48,8 +48,8 @@ let prefs = { ...defaultPrefs, ...(storedProfile.prefs ?? load(prefsKey, {})) };
 if (!languages.includes(prefs.language)) prefs.language = defaultPrefs.language;
 if (!themes.includes(prefs.theme)) prefs.theme = defaultPrefs.theme;
 prefs.difficulty = normalizeDifficulty(prefs.difficulty);
-const storedResults = storedProfile.results ?? load(progressKey, {});
-let progress = validResults(storedResults) ? storedResults : {};
+const legacyResults = load(progressKey, {});
+let progress = readProfileResults(storedProfile, validResults(legacyResults) ? legacyResults : {});
 let unlockedThemes = earnedThemes(progress, storedProfile.unlockedThemes ?? [prefs.theme]);
 const themeAvailable = id => themes.includes(id) && (!Object.hasOwn(themeRewards, id) || unlockedThemes.includes(id));
 const themeName = id => GamesChestThemeGallery.catalogue.name(
@@ -99,13 +99,14 @@ function checkSaved(success) {
 function saveMatch() {
   return save(matchKey, { ...match, undoHistory: undoHistory.save() }) || save(matchKey, match);
 }
-function saveProfile(settings, results = progress, restoredThemes = []) {
+function saveProfile(settings, results = {}, restoredThemes = []) {
   const latest = load(profileKey, {});
   const updatedPrefs = { ...defaultPrefs, ...(settings ?? latest.prefs ?? prefs) };
   updatedPrefs.difficulty = normalizeDifficulty(updatedPrefs.difficulty);
-  const merged = mergeResults(validResults(latest.results) ? latest.results : progress, results);
+  const savedProgress = mergeResults(readProfileResults(latest, progress), progress);
+  const merged = mergeResults(savedProgress, results);
   const unlocked = earnedThemes(merged, [...unlockedThemes, ...(latest.unlockedThemes ?? []), ...restoredThemes]);
-  if (!save(profileKey, { prefs: updatedPrefs, results: merged, unlockedThemes: unlocked })) return false;
+  if (!save(profileKey, { prefs: updatedPrefs, ...writeProfileResults(merged), unlockedThemes: unlocked })) return false;
   unlockedThemes = unlocked;
   prefs = updatedPrefs;
   progress = merged;
@@ -116,8 +117,9 @@ function changePrefs(changes) {
   checkSaved(saved);
   return saved;
 }
-function record(result) {
-  if (Object.hasOwn(progress, match.id)) return true;
+function record(outcome, detailsKnown = true) {
+  if (Object.hasOwn(progress, match.id) && (!detailsKnown || progress[match.id] !== outcome)) return true;
+  const result = detailsKnown ? { outcome, variant: currentVariant(), difficulty: match.difficulty } : outcome;
   return saveProfile(undefined, { [match.id]: result });
 }
 function matchInProgress() {
@@ -466,8 +468,36 @@ function renderScores() {
       }
     }
   });
-  $('metrics').replaceChildren(...Object.entries(counts).flatMap(([key, count]) =>
-    [node('dt', t(key)), node('dd', numberFormat().format(count))]));
+}
+
+function renderProgressDetails() {
+  const numbers = numberFormat();
+  const metrics = stats => Object.entries(stats).flatMap(([key, count]) =>
+    [node('dt', t(key)), node('dd', numbers.format(count))]);
+  $('metrics').replaceChildren(...metrics(progressCounts(progress)));
+  const { byVariant, unclassified } = progressBreakdown(progress);
+  $('progress-by-variant').replaceChildren(...[defaultVariant, canadianVariant].map(variant => {
+    const table = node('table', null, 'gc-scorecard');
+    const caption = node('bdi', [...variant].join('–'));
+    caption.dir = 'ltr';
+    table.createCaption().append(caption);
+    const heading = table.createTHead().insertRow();
+    for (const key of ['difficulty', 'completedShort', 'wins', 'losses']) {
+      const cell = node('th', t(key));
+      cell.scope = 'col';
+      heading.append(cell);
+    }
+    const body = table.createTBody();
+    for (const [difficulty, { matches, wins, losses }] of Object.entries(byVariant[variant])) {
+      const row = body.insertRow();
+      const label = node('th', t(difficulty));
+      label.scope = 'row';
+      row.append(label, ...[matches, wins, losses].map(count => node('td', numbers.format(count))));
+    }
+    return table;
+  }));
+  $('progress-unclassified').hidden = unclassified.wins + unclassified.losses === 0;
+  $('metrics-unclassified').replaceChildren(...metrics(unclassified));
 }
 
 function historyTricks(tricks) {
@@ -654,6 +684,7 @@ const renderBackup = bindBackup({
 });
 const paintProgressOverview = GamesChestProgressOverview.mount({
   trigger: $('my-progress'), dialog: $('progress-dialog'),
+  beforeOpen: renderProgressDetails,
 });
 
 const renderHelp = GamesChestHelpDialog.mount($('help'), {
@@ -668,6 +699,8 @@ for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListene
 $('game-picker-button').addEventListener('click', () => clearTimeout(timer));
 if (unlockedThemes.length && !storedProfile.unlockedThemes) saveProfile(prefs);
 const saved = saveMatch();
-const scored = game.phase !== 'finished' || record(game.winner === 0 ? 'win' : 'loss');
+const savedDetailsKnown = savedMatch.difficulty === match.difficulty &&
+  [defaultVariant, canadianVariant].includes(game.variant);
+const scored = game.phase !== 'finished' || record(game.winner === 0 ? 'win' : 'loss', savedDetailsKnown);
 checkSaved(saved && scored);
 render();
