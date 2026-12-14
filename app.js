@@ -4,7 +4,7 @@ import { languages, translate } from './locale.js?v=0.17.1';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressCounts, validResults } from './profile.js?v=0.17.0';
 import { bindBackup } from './backup-ui.js?v=0.17.0';
 import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.31.1';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.0';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
@@ -638,6 +638,7 @@ const settingsButton = $('settings-button');
 const settingsDialog = $('settings');
 const settings = mountSettingsDialog(settingsDialog, {
   opener: settingsButton,
+  sharedWindow: true,
   onOpen: () => clearTimeout(timer),
   restoreFocus: () => GamesChestToolbar.focus(settingsButton),
   undoRedo: {
