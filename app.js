@@ -165,7 +165,7 @@ const avatars = createAvatarEditor({
       names[player] = name;
       return changePrefs({ names, avatarEditingLocked: locked });
     },
-    focusWhenLocked: '#settings-button'
+    focusWhenLocked: '#settings-button:not([data-gc-folded]), #gc-toolbar-more'
   },
   onOpen: () => clearTimeout(timer), onSave: render, onClose: schedule,
 });
@@ -280,6 +280,7 @@ function tradeNotice(other, received, sent, returning = false) {
 }
 
 function renderSeats() {
+  const focusedAvatar = document.activeElement?.closest('#seats .player-avatar-button');
   $('seats').replaceChildren(...[0, 1, 2].map(player => {
     const seat = node('div', null, 'seat');
     seat.dataset.player = player;
@@ -287,7 +288,7 @@ function renderSeats() {
     if (game.turn === player && ['play', 'collect', 'trade', 'trade-return', 'trump', 'discard'].includes(game.phase)) {
       avatar.setAttribute('aria-current', 'true');
     }
-    avatar.append(withPlayerTurnIndicator(avatars.avatar(player)));
+    avatar.append(withPlayerTurnIndicator(avatars.avatar(player), { minTouchTarget: true }));
     const figure = node('bdi', `${game.leads[player]} / ${game.targets[player]}`, 'quota gc-theme-panel');
     figure.setAttribute('aria-label', `${t('tricks')} ${game.leads[player]} · ${t('target')} ${game.targets[player]}`);
     seat.append(avatar, node('bdi', name(player), 'player-name gc-theme-panel'), figure);
@@ -305,6 +306,7 @@ function renderSeats() {
     }
     return seat;
   }));
+  if (focusedAvatar) $(focusedAvatar.id)?.focus({ preventScroll: true });
 }
 
 function renderTrick() {
