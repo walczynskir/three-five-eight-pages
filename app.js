@@ -63,7 +63,7 @@ const toolbar = document.querySelector('.game-toolbar');
 const themeButton = $('theme');
 const newGameControls = $('new-game-controls');
 const newMatchDialog = $('new-dialog');
-const showNewMatchDialog = GamesChestNewGameDialog.mount(newMatchDialog);
+const showNewMatchDialog = GamesChestNewGameDialog.mount(newMatchDialog, { sharedWindow: true });
 const updateNewGame = GamesChestNewGame.mount(newGameControls, {
   startId: 'new',
   onStart: opener => openNewMatch(opener),

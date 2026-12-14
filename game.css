@@ -166,11 +166,9 @@ dialog::backdrop { background: #061a16a0; }
 .match-variants legend { margin-block-end: 6px; font-weight: 700; }
 .match-variants label {
   display: flex; align-items: center; gap: 6px; min-block-size: 44px;
-  padding-inline: 8px; border: 1px solid var(--line); border-radius: 9px;
+  padding-inline: 8px; border: 1px solid;
   cursor: pointer;
 }
-.match-variants label:has(input:checked) { background: var(--wash); border-color: var(--accent); }
-.match-variants input { accent-color: var(--accent); }
 .gc-game-page.focus-game {
   --gc-page-fullscreen-inset: 0px;
   --gc-page-fullscreen-gap: 0px;
