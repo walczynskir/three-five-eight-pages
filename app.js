@@ -397,6 +397,8 @@ function renderHand(focusCard) {
 
 function renderHeader() {
   const canadian = game.variant === canadianVariant;
+  const finished = game.phase === 'finished';
+  $('round-header').hidden = finished;
   $('round').textContent = `${t('round')} ${game.round}${canadian ? ' · 9–5–2' : ''}`;
   $('dealer').textContent = `${t('dealer')} · ${name(game.dealer)}`;
   $('trick-index').hidden = !['play', 'collect'].includes(game.phase);
@@ -408,7 +410,7 @@ function renderHeader() {
   }
   const trading = game.phase === 'trade' && game.turn === 0;
   let hint;
-  if (game.phase === 'finished') hint = game.winner === 0 ? t('youWinMatch') : `${t('endMatch')} · ${name(game.winner)}`;
+  if (finished) hint = game.winner === 0 ? t('youWinMatch') : `${t('endMatch')} · ${name(game.winner)}`;
   else if (game.phase === 'round') hint = t('nextDealHint');
   else if (game.phase === 'collect') hint = t(game.turn === 0 ? 'takeTrick' : 'giveTrick');
   else if (game.phase === 'trade-return') hint = t('returnPrompt');
