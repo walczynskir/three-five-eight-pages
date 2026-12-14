@@ -31,7 +31,8 @@ button:disabled { opacity: .58; cursor: default; }
 .accessibility label { white-space: nowrap; }
 .selectors { grid-column: 1 / -1; }
 .game-toolbar, .game-tools { display: flex; align-items: center; gap: 5px; }
-.game-toolbar { justify-content: space-between; margin-block: 7px; }
+.game-toolbar { justify-content: space-between; }
+:where([data-gc-page-fullscreen]) .game-toolbar { margin-block: 7px; }
 .game-toolbar > * { flex-shrink: 0; }
 .dialog-heading button { min-inline-size: 44px; }
 .game-toolbar button { white-space: nowrap; }
