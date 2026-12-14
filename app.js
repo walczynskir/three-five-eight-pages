@@ -398,13 +398,12 @@ function renderHand(focusCard) {
 function renderHeader() {
   const canadian = game.variant === canadianVariant;
   const finished = game.phase === 'finished';
-  $('round-header').hidden = finished;
   $('round').textContent = `${t('round')} ${game.round}${canadian ? ' · 9–5–2' : ''}`;
-  $('dealer').textContent = `${t('dealer')} · ${name(game.dealer)}`;
+  $('dealer').textContent = finished ? t('dealer') : `${t('dealer')} · ${name(game.dealer)}`;
   $('trick-index').hidden = !['play', 'collect'].includes(game.phase);
   $('trick-index').textContent = `${t('trick')} ${game.tricks.length + 1} / 16`;
-  $('trump').replaceChildren();
-  if (game.trump) {
+  $('trump').textContent = finished ? t('trump') : '';
+  if (!finished && game.trump) {
     const symbol = node('strong', game.trump, ['♦', '♥'].includes(game.trump) ? 'red' : '');
     $('trump').append(`${t('trump')} `, symbol);
   }
