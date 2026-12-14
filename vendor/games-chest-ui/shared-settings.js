@@ -169,7 +169,7 @@ export function mountSettingsDialog(dialog, {
   let closeButton;
   if (sharedWindow) {
     closeButton = GamesChestDialogWindow.bind(dialog, {
-      header: dialog.querySelector('.settings-header'), restoreFocus
+      header: dialog.querySelector('.settings-header'), accentHeader: true, restoreFocus
     });
     closeButton.autofocus = true;
     body.classList.add('gc-dialog-window__body');
