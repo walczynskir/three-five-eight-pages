@@ -626,7 +626,7 @@ function openGallery() {
       return { id, label: themeName(id), available: themeAvailable(id), reward };
     }),
     featured: featuredThemes, current: prefs.theme, trigger: themeButton, choose: chooseTheme,
-    preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=0.12.4`, label)
+    preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.2.8`, label)
   });
 }
 for (const key of ['language', 'large']) {
