@@ -10,10 +10,12 @@ export function bindBackup({ settings, controls, getPrefs, getProgress, getUnloc
   let pending;
   let notice = [];
   let generation = 0;
+  const writeError = $('progress-import-error');
+  const openConfirmation = GamesChestDialogWindow.mountConfirmation(dialog, { beforeConfirm: restoreProgress });
+  dialog.setAttribute('aria-describedby', 'progress-import-description progress-import-stats');
 
   function renderBackup() {
     const copy = labels();
-    $('progress-import-title').textContent = copy[5];
     $('progress-import-description').textContent = copy[6];
     $('restore-progress').textContent = copy[8];
     controls.status.textContent = notice.map(code =>
@@ -65,7 +67,7 @@ export function bindBackup({ settings, controls, getPrefs, getProgress, getUnloc
       if (request === generation && settings.open) report('read');
       return;
     }
-    if (request !== generation || !settings.open) return;
+    if (request !== generation || !settings.open || dialog.open) return;
 
     try {
       pending = readBackup(contents);
@@ -76,30 +78,33 @@ export function bindBackup({ settings, controls, getPrefs, getProgress, getUnloc
     const numbers = new Intl.NumberFormat(getPrefs().language);
     $('progress-import-stats').textContent = Object.entries(progressCounts(pending.progress.results))
       .map(([key, count]) => `${t(key)} ${numbers.format(count)}`).join(' · ');
-    dialog.returnValue = '';
-    dialog.showModal();
+    writeError.hidden = true;
+    writeError.textContent = '';
+    openConfirmation({ opener: controls.importButton, heading: labels()[5], closeLabel: t('close') });
   };
 
-  settings.addEventListener('close', () => { generation++; });
-  dialog.addEventListener('close', () => {
-    pending = undefined;
-    $('progress-import-error').textContent = '';
-    if (settings.open) controls.importButton.focus();
+  settings.addEventListener('close', () => {
+    generation++;
+    if (dialog.open) dialog.close();
   });
-  $('restore-progress').onclick = () => {
-    if (!pending) return;
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) pending = undefined;
+  });
+  function restoreProgress() {
+    if (!pending) return false;
     const results = mergeResults(getProgress(), pending.progress.results);
     const restoredThemes = pending.progress.unlockedThemes ?? [pending.preferences.theme];
     const unlocked = earnedThemes(results, [...getUnlocked(), ...restoredThemes]);
     const { preferences, skipped } = GamesChestPreferences.resolveTheme(pending.preferences, getPrefs().theme,
       theme => themes.includes(theme), theme => unlocked.includes(theme) || !Object.hasOwn(themeRewards, theme));
     if (!saveProfile(preferences, results, unlocked)) {
-      $('progress-import-error').textContent = errors()[errorIndex.write];
-      return;
+      writeError.hidden = false;
+      writeError.textContent = errors()[errorIndex.write];
+      return false;
     }
-    dialog.close();
     render();
     report('success', ...(skipped ? [skipped] : []));
-  };
+    return true;
+  }
   return renderBackup;
 }
