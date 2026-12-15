@@ -8,11 +8,14 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.74.1';
 import { createTrumpPicker } from './vendor/games-chest-ui/trump-picker.js?v=0.39.0';
 
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
 const scorecard = mountScorecard($('scores'));
+const historyPanel = mountHistoryPanel($('game-history'), { layout: root });
+const historyDeals = new WeakMap();
 const matchKey = 'games-chest-358.match.v1';
 const prefsKey = 'games-chest-358.prefs.v1';
 const progressKey = 'games-chest-358.progress.v1';
@@ -135,8 +138,7 @@ function newMatch(variant) {
   undoHistory.clear();
   checkSaved(saveMatch());
   selection.clear();
-  $('score').open = false;
-  $('trick-history').open = false;
+  historyPanel.reset();
   $('trick-history-list').replaceChildren();
   $('trick-history-empty').hidden = false;
   render();
@@ -192,7 +194,7 @@ function act(action, human = true) {
   const scored = game.phase !== 'finished' || record(game.winner === 0 ? 'win' : 'loss');
   checkSaved(saved && scored);
   selection.clear();
-  if (action.type === 'next') $('score').open = false;
+  if (action.type === 'next' && historyPanel.active === 'score') historyPanel.select(undefined);
   render();
   if (human && ['trade-summary', 'kitty-summary'].includes(game.phase)) {
     $('table-action').focus({ preventScroll: true });
@@ -437,24 +439,22 @@ function renderHeader() {
 }
 
 function renderScores() {
-  const rows = [
-    { id: 'total', label: t('total'), points: game.scores },
-    ...game.history.slice().reverse().map(({ round, delta }) => ({
-      id: round,
-      label: `${t('round')} ${round}`,
-      points: delta
-    }))
-  ];
-  scorecard.configure({
-    categoryLabel: t('round'),
-    columns: game.scores.map((_, player) => ({ label: name(player) })),
-    categories: rows
-  });
-  scorecard.update({
-    categories: rows.map(({ id, points }) => ({
-      id,
-      cells: points.map(point => ({ text: signed(point) }))
-    }))
+  const deals = game.history.slice().reverse();
+  historyPanel.update('score', () => {
+    scorecard.configure({
+      categoryLabel: t('round'),
+      columns: game.scores.map((_, player) => ({ label: name(player) })),
+      categories: deals.map(({ round }) => ({ id: round, label: `${t('round')} ${round}` })),
+      totalLabel: t('total'),
+      totalPosition: 'top'
+    });
+    scorecard.update({
+      categories: deals.map(({ round, delta }) => ({
+        id: round,
+        cells: delta.map(point => ({ text: signed(point) }))
+      })),
+      totals: game.scores.map(signed)
+    });
   });
   const counts = progressCounts(progress);
   const rewardIds = Object.keys(themeRewards);
@@ -503,11 +503,12 @@ function renderProgressDetails() {
   $('metrics-unclassified').replaceChildren(...metrics(unclassified));
 }
 
-function historyTricks(tricks) {
+function historyTricks(round, tricks) {
   const list = node('ol', null, 'history-tricks');
   const numbers = numberFormat();
   for (const [index, trick] of [...tricks.entries()].reverse()) {
     const row = node('li');
+    row.dataset.gcHistoryAnchor = `round-${round}-trick-${index + 1}`;
     const heading = node('p', `${t('trick')} ${numbers.format(index + 1)} · `);
     if (trick.winner === 0) heading.append(t('youWinTrick'));
     else heading.append(`${t('trickWinner')} `, node('bdi', name(trick.winner)));
@@ -525,38 +526,56 @@ function historyTricks(tricks) {
   return list;
 }
 
+function fillHistoryDeal(section) {
+  if (!section.open) return;
+  const { tricks, labels } = historyDeals.get(section);
+  const existing = section.children[1];
+  const signature = JSON.stringify([labels, tricks]);
+  if (existing?.dataset.signature === signature) return;
+  const list = historyTricks(section.dataset.round, tricks);
+  list.dataset.signature = signature;
+  if (existing) existing.replaceWith(list);
+  else section.append(list);
+}
+
 function renderTrickHistory() {
-  const panel = $('trick-history');
-  panel.hidden = !prefs.trickHistory;
-  if (panel.hidden) panel.open = false;
-  if (!panel.open) return;
+  historyPanel.setAvailable('trick-history', prefs.trickHistory);
+  if (!prefs.trickHistory) return;
 
   const container = $('trick-history-list');
-  const previous = new Map([...container.children].map(section => [section.dataset.round, section.open]));
+  const sections = new Map([...container.children].map(section => [section.dataset.round, section]));
+  const keepOpen = [...sections.values()].some(section => section.open);
   const previousLatest = container.firstElementChild?.dataset.round;
-  const focusedRound = document.activeElement?.closest('#trick-history-list > details')?.dataset.round;
-  // The last trick of a finished deal is already in both the current deal and the archive.
+  // A finished deal is already in both the current state and the archive.
   const deals = new Map(game.history.map(({ round, tricks }) => [round, tricks]));
   if (game.tricks.length) deals.set(game.round, game.tricks);
   const recorded = [...deals].filter(([, tricks]) => tricks?.length).reverse();
-  const newestChanged = previousLatest !== String(recorded[0]?.[0]);
+  const labels = [prefs.language, ...game.scores.map((_, player) => name(player))];
   const numbers = numberFormat();
-  const sections = recorded.map(([round, tricks], index) => {
-    const section = node('details');
-    section.dataset.round = round;
-    section.open = newestChanged ? index === 0 : previous.get(String(round)) ?? false;
-    const summary = node('summary', `${t('round')} ${numbers.format(round)}`);
-    section.append(summary);
-    const fill = () => {
-      if (section.open && section.childElementCount === 1) section.append(historyTricks(tricks));
-    };
-    section.addEventListener('toggle', fill);
-    fill();
-    return section;
+  historyPanel.update('trick-history', () => {
+    for (const [index, [round, tricks]] of recorded.entries()) {
+      const key = String(round);
+      let section = sections.get(key);
+      if (section) sections.delete(key);
+      else {
+        section = node('details');
+        section.dataset.round = key;
+        section.open = index === 0 && key !== previousLatest && !keepOpen;
+        const summary = node('summary');
+        summary.dataset.gcHistoryAnchor = `round-${key}`;
+        section.append(summary);
+        section.addEventListener('toggle', () => fillHistoryDeal(section));
+      }
+      const title = `${t('round')} ${numbers.format(round)}`;
+      if (section.firstElementChild.textContent !== title) section.firstElementChild.textContent = title;
+      historyDeals.set(section, { tricks, labels });
+      fillHistoryDeal(section);
+      const current = container.children[index];
+      if (current !== section) container.insertBefore(section, current ?? null);
+    }
+    for (const section of sections.values()) section.remove();
+    $('trick-history-empty').hidden = recorded.length > 0;
   });
-  container.replaceChildren(...sections);
-  if (focusedRound) sections.find(section => section.dataset.round === focusedRound)?.firstElementChild.focus({ preventScroll: true });
-  $('trick-history-empty').hidden = recorded.length > 0;
 }
 
 function renderFullscreen() {
@@ -644,7 +663,6 @@ $('speed').onchange = ({ target }) => updateSetting('speed', target.value);
 $('difficulty').onchange = ({ target }) => updateSetting('difficulty', normalizeDifficulty(target.value));
 $('trick-history-enabled').onchange = ({ target }) => updateSetting('trickHistory', target.checked);
 $('lock-avatar-editing').onchange = ({ target }) => updateSetting('avatarEditingLocked', target.checked);
-$('trick-history').addEventListener('toggle', renderTrickHistory);
 undoButtons.undo.onclick = () => restore('undo');
 undoButtons.redo.onclick = () => restore('redo');
 $('fullscreen').onclick = () => {

@@ -43,7 +43,7 @@ button:disabled { opacity: .58; cursor: default; }
   .accessibility { gap: 3px; }
   header:not([data-gc-game-header]) #contrast { font-size: .79em; }
 }
-.table-shell, #score, #trick-history { border: 1px solid var(--line); border-radius: 15px; background: var(--paper); padding: 6px; }
+.table-shell { border: 1px solid var(--line); border-radius: 15px; background: var(--paper); padding: 6px; }
 .round-header { display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; padding: 3px 4px 7px; }
 #dealer, #trick-index { font-size: .9em; overflow-wrap: anywhere; }
 #dealer { grid-column: 1; }
@@ -136,7 +136,6 @@ button:disabled { opacity: .58; cursor: default; }
 .hand .card[aria-pressed="true"] { translate: 0 -3px; box-shadow: inset 3px 0 var(--accent), inset 0 2px var(--accent), 0 2px 4px #0003; }
 .hand :is(.return-card, .received-card):disabled { background: var(--wash); color: var(--ink); box-shadow: inset 3px 0 var(--accent), inset 0 2px var(--accent), 0 2px 4px #0003; }
 .hand :is(.return-card, .received-card).red:disabled { color: var(--red-suit); }
-#score, #trick-history { margin-block: 5px; padding-inline: 9px; }
 summary { font-weight: 700; }
 #trick-history-list > details, .history-tricks > li { padding-block: 6px; border-block-start: 1px solid var(--line); }
 #trick-history-list > details { margin-block-start: 6px; }
@@ -175,20 +174,25 @@ dialog::backdrop { background: #061a16a0; }
   --gc-page-fullscreen-inline-inset: var(--gc-page-inline-inset);
   --gc-page-fullscreen-max-width: var(--gc-page-max-width);
 }
-.focus-game main:has(#trick-history:not([hidden])) { --history-space: calc(1.35em + 13px); }
-.focus-game .game-details > :is(#score, #trick-history) { padding-block: 3px; }
+body.focus-game {
+  --history-space: var(--gc-history-bar-size, 44px);
+  padding-block-end: var(--history-space);
+}
+html:has(body.focus-game) {
+  scroll-padding-block-end: var(--gc-history-bar-size, 44px);
+}
 @media (orientation: portrait) {
   .focus-game .round-header { grid-template-columns: minmax(0, 1fr) auto; }
   .focus-game #dealer { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .focus-game .table {
-    --reserved-height: 254px;
+    --reserved-height: 230px;
     block-size: clamp(
-      calc(255px - var(--history-space, 0px)),
-      calc(100dvh - var(--reserved-height) - var(--history-space, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
+      calc(255px - var(--history-space)),
+      calc(100dvh - var(--reserved-height) - var(--history-space) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
       415px
     );
   }
-  .focus-game .table-shell:has(.actions:not(:empty)) .table { --reserved-height: 306px; }
+  .focus-game .table-shell:has(.actions:not(:empty)) .table { --reserved-height: 282px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .focus-game .game-toolbar { margin-block: 4px; }
@@ -201,8 +205,8 @@ dialog::backdrop { background: #061a16a0; }
   .focus-game .hand .card { rotate: none; translate: none; }
   .focus-game .table {
     block-size: max(
-      calc(150px - var(--history-space, 0px)),
-      calc(100dvh - 155px - var(--history-space, 13px) - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+      calc(150px - var(--history-space)),
+      calc(100dvh - 130px - var(--history-space) - env(safe-area-inset-top) - env(safe-area-inset-bottom))
     );
   }
   .focus-game .seat:not([data-player="0"]) { top: 5px; width: min(38%, 150px); grid-template: repeat(2, 1fr) / 48px minmax(0, 1fr); }
@@ -238,12 +242,12 @@ dialog::backdrop { background: #061a16a0; }
   .focus-game .seat[data-player="0"] .quota { inset-block-start: 39px; }
 }
 @media (orientation: landscape) and (max-height: 350px) {
-  .focus-game main:has(#trick-history:not([hidden])) {
+  .focus-game main {
     --card-width: clamp(24px, min(5.2vw, 8.6dvh), 37px);
     --card-height: calc(var(--card-width) * 1.4);
   }
-  .focus-game main:has(#trick-history:not([hidden])) .hand-panel { padding-block: 0; }
-  .focus-game main:has(#trick-history:not([hidden])) .hand { row-gap: 2px; }
-  .focus-game main:has(#trick-history:not([hidden])) .actions:not(:empty) { margin-block-end: 2px; }
-  .focus-game main:has(#trick-history:not([hidden])) #notices:not([hidden]) { translate: 0 -12px; }
+  .focus-game main .hand-panel { padding-block: 0; }
+  .focus-game main .hand { row-gap: 2px; }
+  .focus-game main .actions:not(:empty) { margin-block-end: 2px; }
+  .focus-game main #notices:not([hidden]) { translate: 0 -12px; }
 }
