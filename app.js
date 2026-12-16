@@ -7,7 +7,7 @@ import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.1';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js';
-import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
+import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.78.2';
 import { createTrumpPicker } from './vendor/games-chest-ui/trump-picker.js?v=0.39.0';
 
@@ -459,7 +459,7 @@ function renderScores() {
   historyPanel.update('score', () => {
     scorecard.configure({
       categoryLabel: t('round'),
-      columns: game.scores.map((_, player) => ({ label: name(player) })),
+      columns: game.scores.map((_, player) => ({ label: name(player), truncateLabel: true })),
       categories: deals.map(({ round }) => ({ id: round, label: `${t('round')} ${round}` })),
       totalLabel: t('total'),
       totalPosition: 'top'
