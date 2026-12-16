@@ -85,6 +85,7 @@ const game = {
   discard: 'Odłóż 4 karty|Discard 4 cards|4 Karten ablegen|Descarta 4 cartas|Écarter 4 cartes|Scarta 4 carte|Скинути 4 карти|استبعد 4 بطاقات|4 पत्ते हटाएँ|弃掉 4 张牌',
   discardPrompt: 'Wybierz 4 karty do odłożenia przed obejrzeniem musika.|Select 4 cards to discard before seeing the kitty.|Wähle 4 Karten zum Ablegen, bevor du den Skat ansiehst.|Elige 4 cartas para descartar antes de ver la reserva.|Choisissez 4 cartes à écarter avant de voir le talon.|Scegli 4 carte da scartare prima di vedere il monte.|Оберіть 4 карти для скидання, перш ніж побачити прикуп.|اختر 4 بطاقات لاستبعادها قبل رؤية الرصيد.|अलग रखे पत्ते देखने से पहले 4 पत्ते हटाने के लिए चुनें।|查看底牌前请选择要弃掉的 4 张牌。',
   trade: 'Przekaż karty|Pass cards|Karten weitergeben|Entregar cartas|Donner les cartes|Passa le carte|Передайте карти|مرّر البطاقات|पत्ते दें|交牌',
+  tradeShort: 'Przekaż|Pass|Weitergeben|Entregar|Donner|Passa|Передайте|مرّر|दें|交牌',
   tradePrompt: 'Wymień na najwyższą w kolorze|Trade for the highest in suit|Tausch gegen die höchste der Farbe|Cambia por la mayor del palo|Échange contre la plus forte de la couleur|Scambia per la più alta del seme|Обміняй на найстаршу в масті|بادل بأعلى ورقة من النوع نفسه|उसी सूट के सबसे ऊँचे पत्ते से बदलें|换取同花色最大的牌',
   sent: 'Oddane|Sent|Abgegeben|Entregadas|Données|Cedute|Віддані|المرسلة|दिए गए|交出的牌',
   received: 'Otrzymane|Received|Erhalten|Recibidas|Reçues|Ricevute|Отримані|المستلمة|मिले हुए|收到的牌',

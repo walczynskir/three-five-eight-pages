@@ -125,6 +125,7 @@ button:disabled { opacity: .58; cursor: default; }
 .table:has(.trade-cards .card:nth-child(5), .trade-notice + .trade-notice) .seat .player-name { visibility: hidden; }
 .hand-panel { padding: 6px 6px 9px; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; min-block-size: 44px; margin-block-end: 6px; }
+.actions [data-short-trade-label] { max-inline-size: 100%; min-inline-size: 0; white-space: nowrap; overflow: hidden; }
 .hand { display: grid; direction: ltr; inline-size: min(100% - 4px, calc(var(--gaps) * (var(--card-width) - 7px) + var(--card-width))); margin-inline: auto; grid-template-columns: repeat(var(--gaps), minmax(0, 1fr)) var(--card-width); min-block-size: calc(var(--card-height) + 5px); align-content: center; }
 .hand:has(> :only-child) { inline-size: var(--card-width); grid-template-columns: var(--card-width); }
 .hand:has(> .primary:only-child) { inline-size: 100%; grid-template-columns: minmax(0, 1fr); justify-items: center; }

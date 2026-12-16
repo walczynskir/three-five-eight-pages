@@ -1,6 +1,6 @@
 import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js';
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, normalizeDifficulty, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.17.0';
-import { languages, translate } from './locale.js?v=1.2.0';
+import { languages, translate } from './locale.js?v=1.3.2';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressBreakdown, progressCounts, readProfileResults, validResults, writeProfileResults } from './profile.js?v=1.2.0';
 import { bindBackup } from './backup-ui.js?v=1.2.9';
 import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
@@ -28,6 +28,7 @@ const pipPositions = {
   9: [1, 3, 4, 6, 8, 10, 12, 13, 15], 10: [1, 3, 4, 5, 6, 10, 11, 12, 13, 15], A: [8]
 };
 const selection = new Set();
+const handActions = $('actions');
 const pauses = ['trade-summary', 'kitty-summary', 'collect', 'round'];
 const numberFormat = () => new Intl.NumberFormat(prefs.language);
 
@@ -343,6 +344,15 @@ function renderTrick() {
   }));
 }
 
+function fitTradeLabel() {
+  const button = handActions.querySelector('[data-short-trade-label]');
+  if (!button) return;
+  button.textContent = button.getAttribute('aria-label');
+  if (button.scrollWidth > button.clientWidth) button.textContent = button.dataset.shortTradeLabel;
+}
+
+if (typeof ResizeObserver === 'function') new ResizeObserver(fitTradeLabel).observe(handActions);
+
 function renderHand(focusCard) {
   const hand = $('hand');
   const isHuman = game.turn === 0;
@@ -372,20 +382,26 @@ function renderHand(focusCard) {
     };
     return face;
   }));
-  const actions = $('actions');
-  actions.replaceChildren();
+  handActions.replaceChildren();
   if (choosing) {
     const type = game.phase === 'trade' ? 'offer' : 'discard';
-    const button = actionButton(`${t(game.phase)} · ${selection.size}/${limit}`,
+    const count = `${selection.size}/${limit}`;
+    const label = `${t(game.phase)} · ${count}`;
+    const button = actionButton(label,
       () => act({ type, cards: [...selection] }), 'primary gc-theme-action');
     button.disabled = !ready;
-    actions.append(button);
+    handActions.append(button);
+    if (type === 'offer') {
+      button.setAttribute('aria-label', label);
+      button.dataset.shortTradeLabel = `${t('tradeShort')} · ${count}`;
+      fitTradeLabel();
+    }
   } else if (returning) {
     const button = actionButton(t('returnTrade'), () => act({ type: 'return-trade' }), 'primary gc-theme-action');
     button.setAttribute('aria-describedby', 'notices');
-    actions.append(button);
+    handActions.append(button);
   } else if (isHuman && game.phase === 'trump') {
-    actions.append(createTrumpPicker({
+    handActions.append(createTrumpPicker({
       label: t('chooseTrump'),
       language: prefs.language,
       onChoose(suit) {
