@@ -440,10 +440,9 @@ function renderHeader() {
   else if (trading) hint = t('tradePrompt');
   else hint = t('yourPlay');
   const prompt = $('table-prompt');
-  prompt.classList.toggle('trade-prompt', trading);
   if (trading) {
-    prompt.replaceChildren(node('span', `${hint} · `, 'trade-prompt-label'),
-      node('bdi', name(activeTrade(game).to), 'trade-prompt-name'));
+    prompt.replaceChildren(node('span', `${hint} · `),
+      node('bdi', name(activeTrade(game).to)));
   } else {
     prompt.textContent = hint;
   }
