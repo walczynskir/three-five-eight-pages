@@ -174,28 +174,21 @@ dialog::backdrop { background: #061a16a0; }
   --gc-page-fullscreen-inline-inset: var(--gc-page-inline-inset);
   --gc-page-fullscreen-max-width: var(--gc-page-max-width);
 }
-body.focus-game {
-  --history-space: var(--gc-history-bar-size, 44px);
-  padding-block-end: var(--history-space);
+.focus-game .table-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
+.focus-game .table { block-size: auto; min-block-size: 0; }
 html:has(body.focus-game) {
   scroll-padding-block-end: var(--gc-history-bar-size, 44px);
 }
 @media (orientation: portrait) {
   .focus-game .round-header { grid-template-columns: minmax(0, 1fr) auto; }
   .focus-game #dealer { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .focus-game .table {
-    --reserved-height: 282px;
-    block-size: clamp(
-      calc(255px - var(--history-space)),
-      calc(100dvh - var(--reserved-height) - var(--history-space) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
-      415px
-    );
-  }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .focus-game .game-toolbar { margin-block: 4px; }
-  .focus-game .table-shell { display: grid; grid-template-columns: minmax(0, 1fr) clamp(195px, 36%, 240px); gap: 5px; }
+  .focus-game .table-shell { grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) clamp(195px, 36%, 240px); gap: 5px; }
   .focus-game .round-header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; padding-block: 0 2px; }
   .focus-game .hand-panel { align-self: center; min-inline-size: 0; padding-inline: 3px; }
   .focus-game .actions {
@@ -206,12 +199,6 @@ html:has(body.focus-game) {
   .focus-game .hand { grid-template-columns: repeat(min(var(--gaps), 7), minmax(0, 1fr)) var(--card-width); row-gap: 6px; }
   .focus-game .hand-with-kitty { grid-template-columns: repeat(9, minmax(0, 1fr)) var(--card-width); }
   .focus-game .hand .card { rotate: none; translate: none; }
-  .focus-game .table {
-    block-size: max(
-      calc(150px - var(--history-space)),
-      calc(100dvh - 130px - var(--history-space) - env(safe-area-inset-top) - env(safe-area-inset-bottom))
-    );
-  }
   .focus-game .seat:not([data-player="0"]) { top: 5px; width: min(38%, 150px); grid-template: repeat(2, 1fr) / 48px minmax(0, 1fr); }
   .focus-game .seat:not([data-player="0"]) .seat-avatar { grid-row: 1 / span 2; }
   .focus-game .seat:not([data-player="0"]) .player-name { grid-row: 1; align-self: end; }
