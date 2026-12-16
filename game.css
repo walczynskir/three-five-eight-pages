@@ -60,11 +60,9 @@ button:disabled { opacity: .58; cursor: default; }
 .seat[data-player="1"] { top: 8px; left: 5%; }
 .seat[data-player="2"] { top: 8px; right: 5%; }
 .seat[data-player="0"] { bottom: 36px; left: 50%; translate: -50%; }
-.seat-avatar { display: grid; place-items: center; border-radius: 50%; --gc-player-avatar-paper: transparent; }
-.seat-avatar .player-avatar-button { pointer-events: auto; }
-.player-name, .quota, .table-prompt { border-radius: 7px; padding: 1px 5px; line-height: 1.2; }
-.player-name { overflow: hidden; max-inline-size: 100%; text-overflow: ellipsis; white-space: nowrap; font-size: .8em; font-weight: 700; }
-.quota { position: absolute; inset-inline-start: calc(50% + 20px); inset-block-start: 6px; min-inline-size: 42px; white-space: nowrap; font-size: .73rem; font-weight: 800; border: 1px solid var(--gc-theme-panel-line, #aac8b4); }
+.table-prompt { border-radius: 7px; padding: 1px 5px; line-height: 1.2; }
+.seat .gc-player-value { position: absolute; inset-inline-start: calc(50% + 24px); inset-block-start: 6px; }
+.seat[data-player="2"] .gc-player-value { inset-inline: auto calc(50% + 24px); }
 .hand-fan { display: flex; transform: translateX(8px); }
 .mini-back { width: 20px; height: 28px; background: var(--card-back-pattern) var(--card-back-color); border: 1px solid var(--card-back-edge); border-radius: 4px; rotate: var(--tilt); transform-origin: center bottom; }
 .mini-back + .mini-back { margin-inline-start: -16px; }
@@ -91,9 +89,9 @@ button:disabled { opacity: .58; cursor: default; }
     grid-template: repeat(2, 1fr) / minmax(0, 1fr) 48px minmax(0, 1fr);
     column-gap: 7px;
   }
-  .seat[data-player="0"] .seat-avatar { grid-area: 1 / 2 / span 2; }
-  .seat[data-player="0"] .player-name { grid-area: 1 / 3; align-self: end; justify-self: start; }
-  .seat[data-player="0"] .quota { position: static; grid-area: 2 / 3; align-self: start; justify-self: start; }
+  .seat[data-player="0"] .gc-player-turn-avatar { grid-area: 1 / 2 / span 2; }
+  .seat[data-player="0"] .gc-player-name { grid-area: 1 / 3; align-self: end; justify-self: start; }
+  .seat[data-player="0"] .gc-player-value { position: static; grid-area: 2 / 3; align-self: start; justify-self: start; }
   .trick { grid-template-rows: calc(var(--card-height) * .68) var(--card-height); }
 }
 .win-mark { position: absolute; bottom: 2px; right: 2px; display: grid; place-items: center; inline-size: 17px; block-size: 17px; border-radius: 50%; background: #f7db86; color: #25352a; }
@@ -122,7 +120,7 @@ button:disabled { opacity: .58; cursor: default; }
 .trade-cards { display: grid; grid-template-columns: repeat(min(4, var(--trade-count)), var(--card-width)); gap: 3px; }
 .table:has(.trade-reveal:not([hidden])) .hand-fan,
 .table:has(.trade-notice + .trade-notice, .trade-cards .card:nth-child(5)) .seat[data-player="0"] { visibility: hidden; }
-.table:has(.trade-cards .card:nth-child(5), .trade-notice + .trade-notice) .seat .player-name { visibility: hidden; }
+.table:has(.trade-cards .card:nth-child(5), .trade-notice + .trade-notice) .seat .gc-player-name { visibility: hidden; }
 .hand-panel { padding: 6px 6px 9px; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; min-block-size: 44px; margin-block-end: 6px; }
 .actions [data-short-trade-label] { max-inline-size: 100%; min-inline-size: 0; white-space: nowrap; overflow: hidden; }
@@ -200,14 +198,14 @@ html:has(body.focus-game) {
   .focus-game .hand-with-kitty { grid-template-columns: repeat(9, minmax(0, 1fr)) var(--card-width); }
   .focus-game .hand .card { rotate: none; translate: none; }
   .focus-game .seat:not([data-player="0"]) { top: 5px; width: min(38%, 150px); grid-template: repeat(2, 1fr) / 48px minmax(0, 1fr); }
-  .focus-game .seat:not([data-player="0"]) .seat-avatar { grid-row: 1 / span 2; }
-  .focus-game .seat:not([data-player="0"]) .player-name { grid-row: 1; align-self: end; }
-  .focus-game .seat:not([data-player="0"]) .quota { position: static; grid-row: 2; align-self: start; }
+  .focus-game .seat:not([data-player="0"]) .gc-player-turn-avatar { grid-row: 1 / span 2; }
+  .focus-game .seat:not([data-player="0"]) .gc-player-name { grid-row: 1; align-self: end; }
+  .focus-game .seat:not([data-player="0"]) .gc-player-value { position: static; grid-row: 2; align-self: start; }
   .focus-game .seat[data-player="2"] { grid-template-columns: minmax(0, 1fr) 48px; }
-  .focus-game .seat[data-player="2"] .seat-avatar { grid-column: 2; }
+  .focus-game .seat[data-player="2"] .gc-player-turn-avatar { grid-column: 2; }
   .focus-game .seat[data-player="0"] { bottom: 26px; left: auto; right: 2%; width: min(21%, 110px); translate: none; }
   .focus-game .seats .hand-fan { display: none; }
-  .focus-game .seat[data-player="0"] .quota { inset-inline: auto 0; inset-block-start: -3px; }
+  .focus-game .seat[data-player="0"] .gc-player-value { inset-inline: auto calc(50% + 28px); inset-block-start: 0; }
   .focus-game .felt { block-size: 67%; inline-size: 52%; }
   .focus-game .felt:has(.kitty-reveal:not([hidden]), .trade-reveal:not([hidden])) { inline-size: 57%; }
   .focus-game .felt:has(.trade-notice + .trade-notice, .trade-cards .card:nth-child(5)) { inline-size: 92%; margin-block-start: -8px; }
@@ -223,13 +221,14 @@ html:has(body.focus-game) {
 }
 @media (orientation: landscape) and (max-height: 375px) {
   .focus-game .seat[data-player="0"] { right: calc(2% + 64px); bottom: 28px; }
-  .focus-game .seat[data-player="0"] :is(.player-name, .quota) {
+  .focus-game .seat[data-player="0"] :is(.gc-player-name, .gc-player-value) {
     position: absolute;
-    inset-inline: calc(50% + 44px) auto;
+    inset-inline: calc(50% + 36px) auto;
+    inline-size: max-content;
     max-inline-size: 56px;
   }
-  .focus-game .seat[data-player="0"] .player-name { inset-block-start: 22px; }
-  .focus-game .seat[data-player="0"] .quota { inset-block-start: 39px; }
+  .focus-game .seat[data-player="0"] .gc-player-name { inset-block-start: 17px; }
+  .focus-game .seat[data-player="0"] .gc-player-value { inset-block-start: 39px; }
 }
 @media (orientation: landscape) and (max-height: 350px) {
   .focus-game main {
