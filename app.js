@@ -8,7 +8,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.77.4';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.77.5';
 import { createTrumpPicker } from './vendor/games-chest-ui/trump-picker.js?v=0.39.0';
 
 const $ = id => document.getElementById(id);
