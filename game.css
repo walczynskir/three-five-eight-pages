@@ -150,7 +150,7 @@ summary { font-weight: 700; }
 .history-cards .win-mark { inline-size: 13px; block-size: 13px; font-size: .72rem; }
 .progress-metrics { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .progress-metrics dd { margin: 0; font-weight: 700; }
-#progress-by-variant { --gc-scorecard-category-width: 33%; }
+#scores, #progress-by-variant { --gc-scorecard-category-width: 33%; }
 #progress-by-variant .gc-scorecard + .gc-scorecard { margin-block-start: 1rem; }
 #progress-unclassified { margin-block-start: 1rem; }
 #progress-unclassified-title { margin: 0; font-size: 1em; }
