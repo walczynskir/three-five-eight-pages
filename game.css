@@ -124,8 +124,7 @@ button:disabled { opacity: .58; cursor: default; }
 .table:has(.trade-notice + .trade-notice, .trade-cards .card:nth-child(5)) .seat[data-player="0"] { visibility: hidden; }
 .table:has(.trade-cards .card:nth-child(5), .trade-notice + .trade-notice) .seat .player-name { visibility: hidden; }
 .hand-panel { padding: 6px 6px 9px; }
-.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.actions:not(:empty) { margin-block-end: 6px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; min-block-size: 44px; margin-block-end: 6px; }
 .hand { display: grid; direction: ltr; inline-size: min(100% - 4px, calc(var(--gaps) * (var(--card-width) - 7px) + var(--card-width))); margin-inline: auto; grid-template-columns: repeat(var(--gaps), minmax(0, 1fr)) var(--card-width); min-block-size: calc(var(--card-height) + 5px); align-content: center; }
 .hand:has(> :only-child) { inline-size: var(--card-width); grid-template-columns: var(--card-width); }
 .hand:has(> .primary:only-child) { inline-size: 100%; grid-template-columns: minmax(0, 1fr); justify-items: center; }
@@ -185,21 +184,24 @@ html:has(body.focus-game) {
   .focus-game .round-header { grid-template-columns: minmax(0, 1fr) auto; }
   .focus-game #dealer { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .focus-game .table {
-    --reserved-height: 230px;
+    --reserved-height: 282px;
     block-size: clamp(
       calc(255px - var(--history-space)),
       calc(100dvh - var(--reserved-height) - var(--history-space) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
       415px
     );
   }
-  .focus-game .table-shell:has(.actions:not(:empty)) .table { --reserved-height: 282px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .focus-game .game-toolbar { margin-block: 4px; }
   .focus-game .table-shell { display: grid; grid-template-columns: minmax(0, 1fr) clamp(195px, 36%, 240px); gap: 5px; }
   .focus-game .round-header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; padding-block: 0 2px; }
   .focus-game .hand-panel { align-self: center; min-inline-size: 0; padding-inline: 3px; }
-  .focus-game .actions { gap: 3px; }
+  .focus-game .actions {
+    gap: 3px;
+    /* Beside the table, a translated action may wrap to two lines. */
+    min-block-size: max(44px, calc(2lh + .7em + 2px));
+  }
   .focus-game .hand { grid-template-columns: repeat(min(var(--gaps), 7), minmax(0, 1fr)) var(--card-width); row-gap: 6px; }
   .focus-game .hand-with-kitty { grid-template-columns: repeat(9, minmax(0, 1fr)) var(--card-width); }
   .focus-game .hand .card { rotate: none; translate: none; }
@@ -248,6 +250,6 @@ html:has(body.focus-game) {
   }
   .focus-game main .hand-panel { padding-block: 0; }
   .focus-game main .hand { row-gap: 2px; }
-  .focus-game main .actions:not(:empty) { margin-block-end: 2px; }
+  .focus-game main .actions { margin-block-end: 2px; }
   .focus-game main #notices:not([hidden]) { translate: 0 -12px; }
 }
