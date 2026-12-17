@@ -77,6 +77,7 @@ globalThis.GamesChestCardHand = (() => {
           slot.disabled = !!card.disabled;
           slot.setAttribute('aria-label',card.label);
           if (card.selected !== undefined) slot.setAttribute('aria-pressed',String(card.selected));
+          if (card.expanded !== undefined) slot.setAttribute('aria-expanded', String(card.expanded));
           slot.onclick = () => onChoose(card.id);
           if (card.id === focusId) focus = slot;
         }
