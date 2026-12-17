@@ -1,4 +1,4 @@
-import { createPlayerSeat } from './vendor/games-chest-ui/player-seat.js';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js';
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, normalizeDifficulty, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.17.0';
 import { languages, translate } from './locale.js?v=1.3.2';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressBreakdown, progressCounts, readProfileResults, validResults, writeProfileResults } from './profile.js?v=1.2.0';
@@ -285,27 +285,16 @@ function tradeNotice(other, received, sent, returning = false) {
 function renderSeats() {
   const focusedAvatar = document.activeElement?.closest('#seats .player-avatar-button');
   $('seats').replaceChildren(...[0, 1, 2].map(player => {
-    const seat = node('div', null, 'seat');
-    seat.dataset.player = player;
-    seat.append(createPlayerSeat({
+    const seat = createCardTableSeat({
+      place: ['south', 'west', 'east'][player],
+      cards: player ? Math.ceil(game.hands[player].length / 2) : 0,
       avatar: avatars.avatar(player), name: name(player),
       value: `${game.leads[player]} / ${game.targets[player]}`,
       valueLabel: `${t('tricks')} ${game.leads[player]} · ${t('target')} ${game.targets[player]}`,
-      layout: 'grid', captionLayout: 'split',
       active: game.turn === player && ['play', 'collect', 'trade', 'trade-return', 'trump', 'discard'].includes(game.phase)
-    }));
-    const count = game.hands[player].length;
-    if (player > 0 && count) {
-      const fan = node('div', null, 'hand-fan');
-      fan.setAttribute('aria-hidden', 'true');
-      const visible = Math.ceil(count / 2);
-      for (let index = 0; index < visible; index++) {
-        const back = node('span', null, 'mini-back');
-        back.style.setProperty('--tilt', `${(index - (visible - 1) / 2) * 5}deg`);
-        fan.append(back);
-      }
-      seat.append(fan);
-    }
+    });
+    seat.className = 'seat';
+    seat.dataset.player = player;
     return seat;
   }));
   if (focusedAvatar) $(focusedAvatar.id)?.focus({ preventScroll: true });
@@ -316,6 +305,12 @@ function renderTrick() {
   const kittyReveal = game.phase === 'kitty-summary';
   $('trick').hidden = Boolean(pendingReturn) || (game.notices[0].length > 0 && pauses.includes(game.phase));
   $('notices').hidden = !$('trick').hidden;
+  const table = $('notices').closest('.gc-card-table');
+  const exchanges = game.notices[0];
+  const large = pendingReturn ? pendingReturn.offered.length > 4
+    : exchanges.length > 1 || exchanges.some(notice => notice.received?.length > 4);
+  if ($('notices').hidden) delete table.dataset.gcCardReveal;
+  else table.dataset.gcCardReveal = large ? 'large' : 'small';
   $('notices').classList.toggle('kitty-reveal', kittyReveal);
   $('notices').classList.toggle('trade-reveal', Boolean(pendingReturn) || game.phase === 'trade-summary');
   $('trick').replaceChildren(...game.trick.map(({ player, card }) => {
