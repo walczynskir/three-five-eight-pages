@@ -52,8 +52,9 @@ button:disabled { opacity: .58; cursor: default; }
 .notice + .notice { margin-block-start: 5px; padding-block-start: 4px; border-block-start: 1px solid currentColor; }
 .kitty-cards, .trade-cards { --gc-card-size: var(--card-width); justify-content: center; gap: 4px; direction: ltr; }
 .kitty-cards { display: flex; }
+#notices { --card-width: min(16cqh, 10cqw, 55px); }
 .trade-notice { line-height: 1.15; }
-.trade-card-details { display: grid; grid-template-columns: auto minmax(0, 14ch); align-items: center; justify-content: center; gap: 4px 7px; }
+.trade-card-details { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; justify-content: center; gap: 4px 7px; }
 .trade-card-details small { font-size: .83em; overflow-wrap: anywhere; }
 .trade-cards { display: grid; grid-template-columns: repeat(min(4, var(--trade-count)), var(--card-width)); gap: 3px; }
 .actions [data-short-trade-label] { max-inline-size: 100%; min-inline-size: 0; white-space: nowrap; overflow: hidden; }
