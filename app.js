@@ -1,8 +1,8 @@
 import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js';
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, normalizeDifficulty, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.17.0';
-import { languages, translate } from './locale.js?v=1.3.2';
-import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressBreakdown, progressCounts, readProfileResults, validResults, writeProfileResults } from './profile.js?v=1.2.0';
-import { bindBackup } from './backup-ui.js?v=1.2.9';
+import { languages, translate } from './locale.js?v=1.5.0';
+import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressBreakdown, progressCounts, readProfileResults, validResults, writeProfileResults } from './profile.js?v=1.5.0';
+import { bindBackup } from './backup-ui.js?v=1.5.0';
 import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.1';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
@@ -20,13 +20,6 @@ const matchKey = 'games-chest-358.match.v1';
 const prefsKey = 'games-chest-358.prefs.v1';
 const progressKey = 'games-chest-358.progress.v1';
 const speeds = { slow: 1000, normal: 610, fast: 310 };
-const courtRanks = { J: 'jack', Q: 'queen', K: 'king' };
-const courtSuits = { '♣': 'clubs', '♦': 'diamonds', '♠': 'spades', '♥': 'hearts' };
-const pipPositions = {
-  2: [2, 14], 3: [2, 8, 14], 4: [1, 3, 13, 15], 5: [1, 3, 8, 13, 15],
-  6: [1, 3, 7, 9, 13, 15], 7: [1, 3, 5, 7, 9, 13, 15], 8: [1, 3, 5, 7, 9, 11, 13, 15],
-  9: [1, 3, 4, 6, 8, 10, 12, 13, 15], 10: [1, 3, 4, 5, 6, 10, 11, 12, 13, 15], A: [8]
-};
 const selection = new Set();
 const handActions = $('actions');
 const pauses = ['trade-summary', 'kitty-summary', 'collect', 'round'];
@@ -50,6 +43,7 @@ function createMatch(variant = defaultVariant) {
 const storedProfile = load(profileKey, {});
 let prefs = { ...defaultPrefs, ...(storedProfile.prefs ?? load(prefsKey, {})) };
 if (!languages.includes(prefs.language)) prefs.language = defaultPrefs.language;
+if (prefs.handLayout !== 'rows') prefs.handLayout = defaultPrefs.handLayout;
 if (!themes.includes(prefs.theme)) prefs.theme = defaultPrefs.theme;
 prefs.difficulty = normalizeDifficulty(prefs.difficulty);
 const legacyResults = load(progressKey, {});
@@ -216,56 +210,14 @@ function restore(direction) {
   render();
 }
 
-function cardFace(card, button = false) {
-  const face = node(button ? 'button' : 'span', null, 'card');
-  if (button) face.type = 'button';
-  face.dataset.card = card;
-  face.setAttribute('aria-label', label(card));
-  face.append(node('b', label(card).slice(0, -1)), node('span', suitOf(card)));
-  face.classList.toggle('red', ['♦', '♥'].includes(suitOf(card)));
-  return face;
-}
-
-function markTrickWinner(face) {
-  const mark = node('strong', '✓', 'win-mark');
-  mark.setAttribute('aria-hidden', 'true');
-  face.append(mark);
-}
-
-function illustratedCardFace(card) {
-  const face = cardFace(card);
-  face.classList.add('illustrated-face');
-  const suit = suitOf(card);
-  const rank = card.slice(0, -suit.length);
-  const corner = node('span', label(card), 'face-corner');
-  const opposite = node('span', label(card), 'face-corner face-opposite');
-  const artwork = node('span', null, 'face-artwork');
-  if (courtRanks[rank]) {
-    const portrait = node('img');
-    portrait.src = `court/${courtRanks[rank]}-${courtSuits[suit]}.svg`;
-    portrait.alt = '';
-    portrait.draggable = false;
-    artwork.append(portrait);
-  } else {
-    artwork.classList.add('face-pips');
-    artwork.classList.toggle('face-ace', rank === 'A');
-    for (const position of pipPositions[rank]) {
-      const pip = node('span', suit);
-      pip.style.gridArea = `${Math.ceil(position / 3)} / ${(position - 1) % 3 + 1}`;
-      artwork.append(pip);
-    }
-  }
-  for (const part of [corner, artwork, opposite]) part.setAttribute('aria-hidden', 'true');
-  face.replaceChildren(corner, artwork, opposite);
-  return face;
+function describeCard(card) {
+  return { id: card, rank: card.slice(0, -1), suit: suitOf(card), index: label(card).slice(0, -1), label: label(card) };
 }
 
 function revealedCards(cards, className) {
   const row = node('div', null, className);
   for (const card of cards) {
-    const face = illustratedCardFace(card);
-    face.setAttribute('role', 'img');
-    row.append(face);
+    row.append(GamesChestPlayingCard.face(describeCard(card)));
   }
   return row;
 }
@@ -313,17 +265,12 @@ function renderTrick() {
   else table.dataset.gcCardReveal = large ? 'large' : 'small';
   $('notices').classList.toggle('kitty-reveal', kittyReveal);
   $('notices').classList.toggle('trade-reveal', Boolean(pendingReturn) || game.phase === 'trade-summary');
-  $('trick').replaceChildren(...game.trick.map(({ player, card }) => {
-    const face = cardFace(card);
-    face.dataset.player = player;
-    face.setAttribute('aria-label', `${name(player)} · ${label(card)}`);
-    if (game.phase === 'collect' && game.turn === player) {
-      face.classList.add('winning-card');
-      markTrickWinner(face);
-    }
-    face.classList.toggle('arriving', animatedCard === card);
-    return face;
-  }));
+  GamesChestCardTrick.render($('trick'), game.trick.map(({ player, card }) => ({
+    place: ['south', 'west', 'east'][player],
+    card: { ...describeCard(card), label: `${name(player)} · ${label(card)}` },
+    winner: game.phase === 'collect' && game.turn === player,
+    arriving: animatedCard === card
+  })), { seats: 3 });
   animatedCard = undefined;
   if (pendingReturn) {
     $('notices').replaceChildren(tradeNotice(pendingReturn.from, pendingReturn.offered, pendingReturn.returned, true));
@@ -358,24 +305,20 @@ function renderHand(focusCard) {
   const received = ['kitty-summary', 'trade-summary'].includes(game.phase) ? game.notices[0].flatMap(notice =>
     notice.kind === 'own-kitty' ? notice.cards : notice.received ?? []) : [];
   const cards = game.hands[0];
-  hand.style.setProperty('--gaps', Math.max(1, cards.length - 1));
-  hand.classList.toggle('hand-with-kitty', cards.length > 16);
-  hand.replaceChildren(...cards.map((card, index) => {
-    const face = cardFace(card, true);
-    const offset = cards.length > 1 ? 2 * index / (cards.length - 1) - 1 : 0;
-    face.style.setProperty('--tilt', `${offset * 6}deg`);
-    face.style.setProperty('--drop', `${Math.abs(offset) ** 2 * 5}px`);
-    face.classList.toggle('return-card', returning?.returned.includes(card) ?? false);
-    face.classList.toggle('received-card', received.includes(card));
-    face.disabled = choosing ? ready && !selection.has(card) : !legal.includes(card);
-    if (choosing) face.setAttribute('aria-pressed', String(selection.has(card)));
-    face.onclick = () => {
+  GamesChestCardHand.render(hand, cards.map(card => ({
+    ...describeCard(card),
+    highlight: returning?.returned.includes(card) || received.includes(card),
+    disabled: choosing ? ready && !selection.has(card) : !legal.includes(card),
+    selected: choosing ? selection.has(card) : undefined
+  })), {
+    layout: prefs.handLayout,
+    focusId: focusCard,
+    onChoose(card) {
       if (!choosing) return act({ type: 'play', card });
       if (!selection.delete(card)) selection.add(card);
       renderHand(card);
-    };
-    return face;
-  }));
+    }
+  });
   handActions.replaceChildren();
   if (choosing) {
     const type = game.phase === 'trade' ? 'offer' : 'discard';
@@ -406,7 +349,6 @@ function renderHand(focusCard) {
   } else if (game.phase === 'finished') {
     hand.append(actionButton(t('new'), openNewMatch, 'primary gc-theme-action'));
   }
-  if (focusCard) [...hand.children].find(button => button.dataset.card === focusCard)?.focus({ preventScroll: true });
 }
 
 function renderHeader() {
@@ -524,8 +466,9 @@ function historyTricks(round, tricks) {
     const cards = node('ul', null, 'history-cards');
     for (const { player, card } of trick.cards.slice().sort((a, b) => a.player - b.player)) {
       const item = node('li', null, player === trick.winner ? 'took-trick' : '');
-      const face = cardFace(card);
-      if (player === trick.winner) markTrickWinner(face);
+      const face = GamesChestPlayingCard.face({
+        ...describeCard(card), state: player === trick.winner ? 'winner' : undefined
+      }, 'mini');
       item.append(node('bdi', name(player)), face);
       cards.append(item);
     }
@@ -616,6 +559,7 @@ function render() {
   $('language').value = prefs.language;
   updateThemeTrigger(themeName(prefs.theme), t('theme'));
   $('difficulty').value = prefs.difficulty;
+  $('hand-layout').value = prefs.handLayout;
   $('speed').value = prefs.speed;
   $('large').checked = prefs.large;
   $('trick-history-enabled').checked = prefs.trickHistory;
@@ -654,7 +598,7 @@ function openGallery() {
       return { id, label: themeName(id), available: themeAvailable(id), reward };
     }),
     featured: featuredThemes, current: prefs.theme, trigger: themeButton, choose: chooseTheme,
-    preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.2.8`, label)
+    preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.5.0`, label)
   });
 }
 for (const key of ['language', 'large']) {
@@ -668,6 +612,7 @@ function updateSetting(key, value) {
   settings.showSaveResult(saveProfile({ ...prefs, [key]: value }));
   render();
 }
+$('hand-layout').onchange = ({ target }) => updateSetting('handLayout', target.value);
 $('speed').onchange = ({ target }) => updateSetting('speed', target.value);
 $('difficulty').onchange = ({ target }) => updateSetting('difficulty', normalizeDifficulty(target.value));
 $('trick-history-enabled').onchange = ({ target }) => updateSetting('trickHistory', target.checked);

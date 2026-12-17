@@ -1,4 +1,4 @@
-import { languages } from './locale.js?v=1.2.0';
+import { languages } from './locale.js?v=1.5.0';
 import { canadianVariant, computerDifficulties, defaultVariant } from './engine.js?v=0.17.0';
 import { themeRewards } from './themes.js?v=0.12.4';
 
@@ -23,7 +23,7 @@ function validResult(result) {
 
 export const profileKey = 'games-chest-358.profile.v1';
 export const defaultPrefs = {
-  language: 'pl', theme: 'classic', large: false, contrast: false, speed: 'normal', difficulty: 'medium',
+  language: 'pl', theme: 'classic', large: false, contrast: false, speed: 'normal', handLayout: 'fan', difficulty: 'medium',
   undoRedo: false, trickHistory: false, avatarEditingLocked: false, names: ['', '', '']
 };
 
@@ -62,9 +62,14 @@ export const previousBackupSchema = {
   options: { ...legacyBackupSchema.options, avatarEditingLocked: boolean }
 };
 
-export const backupSchema = {
+export const difficultyBackupSchema = {
   ...previousBackupSchema,
   options: { ...previousBackupSchema.options, difficulty: value => computerDifficulties.includes(value) }
+};
+
+export const backupSchema = {
+  ...difficultyBackupSchema,
+  options: { ...difficultyBackupSchema.options, handLayout: value => ['fan', 'rows'].includes(value) }
 };
 
 export function mergeResults(local, imported) {

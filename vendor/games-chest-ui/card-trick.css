@@ -1,0 +1,57 @@
+.gc-card-trick {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  container: gc-trick / size;
+  direction: ltr;
+  isolation: isolate;
+}
+.gc-card-trick > .gc-playing-card {
+  width: min(74px, 35cqw, 29cqh);
+  --gc-mark-size: min(.9rem, 6cqh);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(calc(-50% + var(--seat-x, 0%)), calc(-50% + var(--seat-y, 0%))) rotate(var(--angle));
+}
+.gc-card-trick [data-place="north"] { --seat-y: -53%; --angle: -4deg; }
+.gc-card-trick [data-place="south"] { --seat-y: 53%; --angle: 4deg; }
+.gc-card-trick [data-place="west"] { --seat-x: -75%; --angle: -9deg; }
+.gc-card-trick [data-place="east"] { --seat-x: 75%; --angle: 9deg; }
+.gc-card-trick[data-seats="3"] > .gc-playing-card {
+  width: min(80px, 43cqw, 36cqh);
+  --gc-mark-size: min(1rem, 7cqh);
+}
+.gc-card-trick[data-seats="3"] [data-place="west"] { --seat-x: -46%; --seat-y: -28%; }
+.gc-card-trick[data-seats="3"] [data-place="east"] { --seat-x: 46%; --seat-y: -28%; }
+.gc-card-trick[data-seats="3"] [data-place="south"] { --seat-y: 28%; }
+/* Keep exposed indices readable regardless of play order. */
+.gc-card-trick [data-place="east"] { z-index: 1; }
+.gc-card-trick [data-place="south"] { z-index: 2; }
+.gc-card-trick [data-place="north"][data-state="winner"]::after { top: -3%; bottom: auto; }
+.gc-card-trick[data-seats="3"] [data-place="west"][data-state="winner"]::after { left: -6%; right: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .gc-card-trick > [data-arriving] { animation: gc-lay-card .22s ease-out; }
+  @keyframes gc-lay-card { from { translate: var(--seat-x, 0%) var(--seat-y, 0%); opacity: .45; } }
+}
+/* Shallow felt leaves room for a single row. Keep the physical west/east order. */
+.gc-pc-trick > .gc-pc-index { display: none; }
+@container gc-trick (height < 110px) {
+  .gc-card-trick[data-seats="3"] > .gc-playing-card {
+    width: min(29cqw, 62cqh);
+    --gc-mark-size: min(.8rem, 12cqh);
+    --seat-y: 0%;
+    --angle: 0deg;
+  }
+  .gc-card-trick[data-seats="3"] .gc-pc-trick > svg { visibility: hidden; }
+  .gc-card-trick[data-seats="3"] .gc-pc-index {
+    display: grid;
+    inset: 9% auto auto 50%;
+    transform: translateX(-50%);
+    --gc-index-size: min(14cqw, 31cqh, 1.5rem);
+  }
+  .gc-card-trick[data-seats="3"] > [data-place="west"] { --seat-x: -110%; }
+  .gc-card-trick[data-seats="3"] > [data-place="east"] { --seat-x: 110%; }
+}
