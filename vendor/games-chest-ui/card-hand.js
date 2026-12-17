@@ -56,8 +56,9 @@ globalThis.GamesChestCardHand = (() => {
   function render(holder, cards, {layout = 'fan', onChoose, focusId, capacity = cards.length} = {}) {
     holder.classList.add('gc-card-hand');
     if (!bound.has(holder)) bind(holder);
-    if (!cards.length) return holder.replaceChildren();
-    const two = layout === 'rows' && cards.length > 1;
+    // Keep the selected number of tracks through the last trick and between deals.
+    // Empty rows reserve the same responsive space without creating any controls.
+    const two = layout === 'rows';
     holder.dataset.layout = two ? 'rows' : 'fan';
     const split = Math.ceil(cards.length / 2);
     const groups = two ? [cards.slice(0,split),cards.slice(split)] : [cards];

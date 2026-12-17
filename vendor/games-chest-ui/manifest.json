@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.83.1",
-  "revision": "318189671fef56ab92e00d096830409d3fb70bc2",
+  "version": "0.83.2",
+  "revision": "334f79be961cf3025f445e401802675f8e9aff7d",
   "game": "three-five-eight",
   "modules": [
     "backup",
@@ -98,7 +98,7 @@
     "playing-card.css": "99841a00a15cb84e46ec8c4a2c0ee6a52c4871280291195ff92530d1268428df",
     "playing-card.js": "654881652f87259cfe755a3caa9cd20f8ab44ada5b1e1a7544ed5d1b543eaf84",
     "card-hand.css": "8a4c697be40ebbf3225b810252ac81a2e943266a677c2aee6dd1eda017b2afcd",
-    "card-hand.js": "dd1d198453c4536a8ee043d93a88defef5c3b8bb87a5d59b644d5c3aef0f2fcc",
+    "card-hand.js": "35b63041429719bcea850d88814581b39b47bb65a671e229f36bc6d9a39aee84",
     "card-trick.css": "ab3d0e685545b37bfda271bb5324d2e588272849e827ba7fce78c9da0c73ea59",
     "card-trick.js": "6967eb754d3be414cb4020f23c4646fdd77d4218080a8636cf45ba0e9be1b4fe",
     "card-table.css": "5673404f01add93cae3a8e5e03706b9deb3c3ed0724d90a7e47fddcca8621d2c",

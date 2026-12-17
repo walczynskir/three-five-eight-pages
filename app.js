@@ -347,7 +347,7 @@ function renderHand(focusCard) {
       },
     }));
   } else if (game.phase === 'finished') {
-    hand.append(actionButton(t('new'), openNewMatch, 'primary gc-theme-action'));
+    handActions.append(actionButton(t('new'), openNewMatch, 'primary gc-theme-action'));
   }
 }
 
