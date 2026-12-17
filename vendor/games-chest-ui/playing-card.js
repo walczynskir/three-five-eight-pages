@@ -45,8 +45,10 @@ globalThis.GamesChestPlayingCard = (() => {
     const compactArt = portrait
       ? '<image x="32" y="86" width="36" height="58"/>'
       : pip(51,111,40);
+    const indexArt = format === 'trick' ? '<g class="gc-pc-corner">' + corner + '</g>' : corner;
+    const center = format === 'trick' ? '<g class="gc-pc-art">' + art + '</g>' : art;
     node.innerHTML = '<svg aria-hidden="true" viewBox="0 0 100 148">' +
-      (format === 'hand' ? compactArt : art + corner + '<g transform="rotate(180 50 74)">' + corner + '</g>') + '</svg>';
+      (format === 'hand' ? compactArt : center + indexArt + '<g transform="rotate(180 50 74)">' + indexArt + '</g>') + '</svg>';
     if (portrait) {
       const file = new URL('court/' + portrait + '-' + suit + '.svg', assets);
       node.querySelector('image').setAttribute('href', file.href);
