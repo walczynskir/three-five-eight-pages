@@ -1,4 +1,4 @@
-import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=0.85.1';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=0.88.0';
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, normalizeDifficulty, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.17.0';
 import { languages, translate } from './locale.js?v=1.5.0';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressBreakdown, progressCounts, readProfileResults, validResults, writeProfileResults } from './profile.js?v=1.5.0';
@@ -360,7 +360,8 @@ function renderHeader() {
   $('trick-index').textContent = `${t('trick')} ${game.tricks.length + 1} / 16`;
   $('trump').textContent = finished ? t('trump') : '';
   if (!finished && game.trump) {
-    const symbol = node('strong', game.trump, ['♦', '♥'].includes(game.trump) ? 'red' : '');
+    const symbol = node('strong', game.trump);
+    symbol.dataset.gcSuit = game.trump;
     $('trump').append(`${t('trump')} `, symbol);
   }
   const trading = game.phase === 'trade' && game.turn === 0;
@@ -598,7 +599,7 @@ function openGallery() {
       return { id, label: themeName(id), available: themeAvailable(id), reward };
     }),
     featured: featuredThemes, current: prefs.theme, trigger: themeButton, choose: chooseTheme,
-    preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.5.0`, label)
+    preview: ({ id, label }) => GamesChestThemeGallery.frame(`theme-preview.html?theme=${id}&v=1.5.10`, label)
   });
 }
 for (const key of ['language', 'large']) {
