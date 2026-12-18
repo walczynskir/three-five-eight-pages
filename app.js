@@ -1,6 +1,6 @@
 import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=0.88.0';
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, normalizeDifficulty, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.17.0';
-import { languages, translate } from './locale.js?v=1.5.0';
+import { languages, translate } from './locale.js?v=1.6.0';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressBreakdown, progressCounts, readProfileResults, validResults, writeProfileResults } from './profile.js?v=1.5.0';
 import { bindBackup } from './backup-ui.js?v=1.5.0';
 import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
@@ -31,11 +31,11 @@ function load(key, fallback) {
 function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
 }
-function createMatch(variant = defaultVariant) {
+function createMatch(variant = defaultVariant, difficulty = prefs.difficulty) {
   return {
     id: crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),
     game: startMatch(Math.random, variant),
-    difficulty: prefs.difficulty,
+    difficulty,
     started: false
   };
 }
@@ -61,6 +61,9 @@ const toolbar = document.querySelector('.game-toolbar');
 const themeButton = $('theme');
 const newGameControls = $('new-game-controls');
 const newMatchDialog = $('new-dialog');
+const newMatchForm = newMatchDialog.querySelector('form');
+const matchOptions = $('match-options');
+const newMatchError = $('new-match-error');
 const showNewMatchDialog = GamesChestNewGameDialog.mount(newMatchDialog, { sharedWindow: true });
 const updateNewGame = GamesChestNewGame.mount(newGameControls, {
   startId: 'new',
@@ -99,7 +102,7 @@ function saveMatch() {
 }
 function saveProfile(settings, results = {}, restoredThemes = []) {
   const latest = load(profileKey, {});
-  const updatedPrefs = { ...defaultPrefs, ...(settings ?? latest.prefs ?? prefs) };
+  const updatedPrefs = { ...defaultPrefs, ...(latest.prefs ?? prefs), ...settings };
   updatedPrefs.difficulty = normalizeDifficulty(updatedPrefs.difficulty);
   const savedProgress = mergeResults(readProfileResults(latest, progress), progress);
   const merged = mergeResults(savedProgress, results);
@@ -117,8 +120,10 @@ function changePrefs(changes) {
 }
 function record(outcome, detailsKnown = true) {
   if (Object.hasOwn(progress, match.id) && (!detailsKnown || progress[match.id] !== outcome)) return true;
-  const result = detailsKnown ? { outcome, variant: currentVariant(), difficulty: match.difficulty } : outcome;
-  return saveProfile(undefined, { [match.id]: result });
+  return saveProfile(undefined, { [match.id]: detailsKnown ? matchResult(outcome) : outcome });
+}
+function matchResult(outcome) {
+  return { outcome, variant: currentVariant(), difficulty: match.difficulty };
 }
 function matchInProgress() {
   return match.started && game.phase !== 'finished';
@@ -126,30 +131,44 @@ function matchInProgress() {
 function currentVariant() {
   return game.variant === canadianVariant ? canadianVariant : defaultVariant;
 }
-function newMatch(variant) {
-  if (matchInProgress() && !record('abandoned')) return checkSaved(false);
-  match = createMatch(variant);
+function newMatch(variant, difficulty) {
+  const next = createMatch(variant, difficulty);
+  const results = matchInProgress() ? { [match.id]: matchResult('abandoned') } : {};
+  if (!save(matchKey, next)) {
+    checkSaved(false);
+    return false;
+  }
+  if (!saveProfile({ difficulty }, results)) {
+    saveMatch();
+    checkSaved(false);
+    return false;
+  }
+  match = next;
   game = match.game;
   undoHistory.clear();
-  checkSaved(saveMatch());
+  checkSaved(true);
   selection.clear();
   historyPanel.reset();
   $('trick-history-list').replaceChildren();
   $('trick-history-empty').hidden = false;
   render();
   window.scrollTo(0, 0);
+  return true;
 }
 
-function openNewMatch(opener, chooseVariant = false) {
+function openNewMatch(opener, chooseOptions = false) {
   const inProgress = matchInProgress();
-  if (!chooseVariant && !inProgress) return newMatch(currentVariant());
+  if (!chooseOptions && !inProgress) return newMatch(currentVariant(), prefs.difficulty);
 
   clearTimeout(timer);
-  $('match-variants').hidden = !chooseVariant;
+  matchOptions.hidden = !chooseOptions;
   $('replace-match').hidden = !inProgress;
-  const selected = newMatchDialog.querySelector(`input[value="${currentVariant()}"]`);
-  selected.checked = true;
-  showNewMatchDialog({ opener, initialFocus: chooseVariant ? selected : undefined });
+  newMatchError.hidden = true;
+  newMatchError.textContent = '';
+  newMatchForm.elements.variant.value = currentVariant();
+  newMatchForm.elements.difficulty.value = prefs.difficulty;
+  const selected = newMatchForm.querySelector('input[name="variant"]:checked');
+  showNewMatchDialog({ opener, initialFocus: chooseOptions ? selected : undefined });
 }
 
 const avatars = createAvatarEditor({
@@ -536,13 +555,12 @@ function render() {
   $('toolbar-settings-label').textContent = settings.render(prefs.language);
   updateNewGame({
     label: t('new'),
-    startLabel: `${t('new')} (${[...currentVariant()].join('–')})`,
-    optionsLabel: t('pickVariant'),
+    startLabel: `${t('new')} (${[...currentVariant()].join('–')} · ${t(prefs.difficulty)})`,
+    optionsLabel: t('newGameOptions'),
     confirmStart: matchInProgress()
   });
   $('language').value = prefs.language;
   updateThemeTrigger(themeName(prefs.theme), t('theme'));
-  $('difficulty').value = prefs.difficulty;
   $('hand-layout').value = prefs.handLayout;
   $('speed').value = prefs.speed;
   $('large').checked = prefs.large;
@@ -598,7 +616,6 @@ function updateSetting(key, value) {
 }
 $('hand-layout').onchange = ({ target }) => updateSetting('handLayout', target.value);
 $('speed').onchange = ({ target }) => updateSetting('speed', target.value);
-$('difficulty').onchange = ({ target }) => updateSetting('difficulty', normalizeDifficulty(target.value));
 $('trick-history-enabled').onchange = ({ target }) => updateSetting('trickHistory', target.checked);
 $('lock-avatar-editing').onchange = ({ target }) => updateSetting('avatarEditingLocked', target.checked);
 undoButtons.undo.onclick = () => restore('undo');
@@ -617,11 +634,16 @@ $('table-action').onclick = event => {
   if (event.detail !== 0 && !currentPress) return;
   if (pauses.includes(game.phase)) act({ type: { collect: 'collect', round: 'next' }[game.phase] ?? 'continue' });
 };
-newMatchDialog.querySelector('form').addEventListener('submit', event => {
+newMatchForm.addEventListener('submit', event => {
   event.preventDefault();
-  const variant = new FormData(event.currentTarget).get('variant');
-  newMatchDialog.close();
-  newMatch(variant);
+  if (!newMatchDialog.open) return;
+  const variant = matchOptions.hidden ? currentVariant() : newMatchForm.elements.variant.value;
+  const difficulty = matchOptions.hidden ? prefs.difficulty : newMatchForm.elements.difficulty.value;
+  if (newMatch(variant, difficulty)) newMatchDialog.close();
+  else {
+    newMatchError.hidden = false;
+    newMatchError.textContent = t('saveMatchError');
+  }
 });
 const settingsButton = $('settings-button');
 const settingsDialog = $('settings');
