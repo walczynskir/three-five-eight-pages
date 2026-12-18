@@ -214,24 +214,27 @@ function describeCard(card) {
   return { id: card, rank: card.slice(0, -1), suit: suitOf(card), index: label(card).slice(0, -1), label: label(card) };
 }
 
-function revealedCards(cards, className) {
-  const row = node('div', null, className);
-  for (const card of cards) {
-    row.append(GamesChestPlayingCard.face(describeCard(card)));
-  }
-  return row;
+function tradeNotice(other, received, sent, returning = false) {
+  const heading = node('span', t('received') + ' · ');
+  heading.append(node('bdi', name(other)));
+  return {
+    heading,
+    cards: received.map(describeCard),
+    detail: t(returning ? 'returning' : 'sent') + ' · ' + sent.map(label).join(' ')
+  };
 }
 
-function tradeNotice(other, received, sent, returning = false) {
-  const notice = node('div', null, 'notice trade-notice');
-  notice.style.setProperty('--trade-count', received.length);
-  const heading = node('strong', `${t('received')} · `);
-  heading.append(node('bdi', name(other)));
-  const cards = node('div', null, 'trade-card-details');
-  cards.append(revealedCards(received, 'trade-cards'),
-    node('small', `${t(returning ? 'returning' : 'sent')} · ${sent.map(label).join(' ')}`));
-  notice.append(heading, cards);
-  return notice;
+function revealGroups() {
+  const pending = pendingTradeReturn(game);
+  if (pending) return [tradeNotice(pending.from, pending.offered, pending.returned, true)];
+  if (!pauses.includes(game.phase)) return [];
+  return game.notices[0].map(notice => {
+    if (notice.kind === 'trade') return tradeNotice(notice.other, notice.received, notice.sent);
+    return {
+      heading: t(notice.kind === 'kitty' ? 'revealed' : 'kittyReceived'),
+      cards: notice.cards.map(describeCard)
+    };
+  });
 }
 
 function renderSeats() {
@@ -253,18 +256,9 @@ function renderSeats() {
 }
 
 function renderTrick() {
-  const pendingReturn = pendingTradeReturn(game);
-  const kittyReveal = game.phase === 'kitty-summary';
-  $('trick').hidden = Boolean(pendingReturn) || (game.notices[0].length > 0 && pauses.includes(game.phase));
-  $('notices').hidden = !$('trick').hidden;
-  const table = $('notices').closest('.gc-card-table');
-  const exchanges = game.notices[0];
-  const large = pendingReturn ? pendingReturn.offered.length > 4
-    : exchanges.length > 1 || exchanges.some(notice => notice.received?.length > 4);
-  if ($('notices').hidden) delete table.dataset.gcCardReveal;
-  else table.dataset.gcCardReveal = large ? 'large' : 'small';
-  $('notices').classList.toggle('kitty-reveal', kittyReveal);
-  $('notices').classList.toggle('trade-reveal', Boolean(pendingReturn) || game.phase === 'trade-summary');
+  const groups = revealGroups();
+  $('trick').hidden = groups.length > 0;
+  GamesChestCardReveal.render($('notices'), groups);
   GamesChestCardTrick.render($('trick'), game.trick.map(({ player, card }) => ({
     place: ['south', 'west', 'east'][player],
     card: { ...describeCard(card), label: `${name(player)} · ${label(card)}` },
@@ -272,17 +266,6 @@ function renderTrick() {
     arriving: animatedCard === card
   })), { seats: 3 });
   animatedCard = undefined;
-  if (pendingReturn) {
-    $('notices').replaceChildren(tradeNotice(pendingReturn.from, pendingReturn.offered, pendingReturn.returned, true));
-    return;
-  }
-  $('notices').replaceChildren(...game.notices[0].map(notice => {
-    if (notice.kind === 'trade') return tradeNotice(notice.other, notice.received, notice.sent);
-    const line = node('div', null, 'notice');
-    line.append(node('strong', t(notice.kind === 'kitty' ? 'revealed' : 'kittyReceived')),
-      revealedCards(notice.cards, 'kitty-cards'));
-    return line;
-  }));
 }
 
 function fitTradeLabel() {

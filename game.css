@@ -7,7 +7,6 @@
   --wash: var(--palette-wash, #e1eadd);
   --muted: var(--palette-muted, #51625a);
   --radius: 12px;
-  --card-width: clamp(36px, 9.5vw, 55px);
   background: var(--bg);
   color: var(--ink);
   font: 16px/1.35 system-ui, sans-serif;
@@ -46,17 +45,6 @@ button:disabled { opacity: .58; cursor: default; }
 #dealer { grid-column: 1; }
 #trick-index { text-align: end; }
 .theme-preview .table, .theme-preview .felt { display: grid; place-items: center; }
-#notices { z-index: 2; overflow: auto; max-block-size: 110px; max-inline-size: 81%; padding: 3px 5px; font-size: .82em; text-align: center; }
-#notices:is(.kitty-reveal, .trade-reveal) { max-inline-size: 94%; max-block-size: none; overflow: visible; pointer-events: none; }
-.notice { display: grid; gap: 3px; }
-.notice + .notice { margin-block-start: 5px; padding-block-start: 4px; border-block-start: 1px solid currentColor; }
-.kitty-cards, .trade-cards { --gc-card-size: var(--card-width); justify-content: center; gap: 4px; direction: ltr; }
-.kitty-cards { display: flex; }
-#notices { --card-width: min(16cqh, 10cqw, 55px); }
-.trade-notice { line-height: 1.15; }
-.trade-card-details { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; justify-content: center; gap: 4px 7px; }
-.trade-card-details small { font-size: .83em; overflow-wrap: anywhere; }
-.trade-cards { display: grid; grid-template-columns: repeat(min(4, var(--trade-count)), var(--card-width)); gap: 3px; }
 .actions [data-short-trade-label] { max-inline-size: 100%; min-inline-size: 0; white-space: nowrap; overflow: hidden; }
 summary { font-weight: 700; }
 #trick-history-list > details, .history-tricks > li { padding-block: 6px; border-block-start: 1px solid var(--line); }
@@ -104,17 +92,4 @@ html:has(body.focus-game) {
 @media (orientation: landscape) and (max-height: 520px) {
   .focus-game .game-toolbar { margin-block: 4px; }
   .focus-game .round-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; }
-  .focus-game #notices.trade-reveal .trade-cards { grid-template-columns: repeat(var(--trade-count), var(--card-width)); }
-  .focus-game #notices:has(.trade-notice + .trade-notice) { display: flex; align-items: start; gap: 5px; inline-size: 94%; }
-  .focus-game .trade-notice { flex: var(--trade-count) 1 43px; min-inline-size: 0; grid-template-columns: minmax(0, 1fr); }
-  .focus-game .trade-notice strong { font-size: .82em; }
-  .focus-game .trade-reveal:has(.trade-notice + .trade-notice) .trade-notice bdi { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .focus-game .trade-notice + .trade-notice { margin: 0; padding: 0; border: 0; }
-  .focus-game .trade-card-details { grid-template-columns: minmax(0, 1fr); }
-  .focus-game { --card-width: clamp(27px, 5.2vw, 37px); }
-}
-@media (orientation: landscape) and (max-height: 350px) {
-  .focus-game main {
-    --card-width: clamp(24px, min(5.2vw, 8.6dvh), 37px);
-  }
 }
