@@ -120,5 +120,10 @@ const game = {
 
 export function translate(key, language) {
   const index = Math.max(0, languages.indexOf(language));
-  return shared[key]?.[index] ?? game[key]?.split('|')[index] ?? key;
+  const sharedText = shared[key]?.[index];
+  if (sharedText !== undefined) return sharedText;
+
+  const text = game[key];
+  if (typeof text !== 'string') return key;
+  return text.includes('|') ? text.split('|')[index] ?? key : text;
 }
