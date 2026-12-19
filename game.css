@@ -72,7 +72,7 @@ dialog::backdrop { background: #061a16a0; }
   min-inline-size: 0; margin: 0; padding: 0; border: 0;
 }
 .match-options legend { margin-block-end: 6px; font-weight: 700; }
-.match-options label { position: relative; flex: 1 1 0; min-inline-size: min-content; cursor: pointer; }
+#match-variants label { position: relative; flex: 1 1 0; min-inline-size: min-content; cursor: pointer; }
 .match-options .gc-new-game-dialog__option {
   display: grid; place-items: center; min-block-size: 44px; block-size: 100%;
   padding: 3px 6px; text-align: center;

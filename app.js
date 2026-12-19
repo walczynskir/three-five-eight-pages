@@ -1,3 +1,4 @@
+import { bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=0.95.0';
 import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=0.88.0';
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, normalizeDifficulty, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.17.0';
 import { languages, translate } from './locale.js?v=1.6.1';
@@ -10,6 +11,8 @@ import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-und
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.78.2';
 import { createTrumpPicker } from './vendor/games-chest-ui/trump-picker.js?v=0.39.0';
+
+bindGamePageOrientation(document.body);
 
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
@@ -63,6 +66,7 @@ const newGameControls = $('new-game-controls');
 const newMatchDialog = $('new-dialog');
 const newMatchForm = newMatchDialog.querySelector('form');
 const matchOptions = $('match-options');
+const matchLevel = GamesChestLevelSlider.mount($('match-difficulty'), { id: 'difficulty' });
 const newMatchError = $('new-match-error');
 const showNewMatchDialog = GamesChestNewGameDialog.mount(newMatchDialog, { sharedWindow: true });
 const updateNewGame = GamesChestNewGame.mount(newGameControls, {
@@ -166,7 +170,11 @@ function openNewMatch(opener, chooseOptions = false) {
   newMatchError.hidden = true;
   newMatchError.textContent = '';
   newMatchForm.elements.variant.value = currentVariant();
-  newMatchForm.elements.difficulty.value = prefs.difficulty;
+  matchLevel.set({
+    label: t('difficulty'), value: prefs.difficulty,
+    levels: ['easy', 'medium', 'hard'].map(value => ({ value, label: t(value) })),
+    help: t('difficultyDetail'), helpLabel: t('info')
+  });
   const selected = newMatchForm.querySelector('input[name="variant"]:checked');
   showNewMatchDialog({ opener, initialFocus: chooseOptions ? selected : undefined });
 }
@@ -638,7 +646,7 @@ newMatchForm.addEventListener('submit', event => {
   event.preventDefault();
   if (!newMatchDialog.open) return;
   const variant = matchOptions.hidden ? currentVariant() : newMatchForm.elements.variant.value;
-  const difficulty = matchOptions.hidden ? prefs.difficulty : newMatchForm.elements.difficulty.value;
+  const difficulty = matchOptions.hidden ? prefs.difficulty : matchLevel.value;
   if (newMatch(variant, difficulty)) newMatchDialog.close();
   else {
     newMatchError.hidden = false;

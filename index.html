@@ -19,10 +19,11 @@
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css?v=0.66.2"><link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=0.29.0"><link rel="stylesheet" href="vendor/games-chest-ui/player-seat.css?v=0.80.0"><link rel="stylesheet" href="vendor/games-chest-ui/games-chest-menu.css?v=0.63.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/card-backs.css"><link rel="stylesheet" href="progress-bar.css?v=1.1.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/shared-victory.css">
-  <link rel="stylesheet" href="game.css?v=1.6.0"><link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.88.0">
+  <link rel="stylesheet" href="game.css?v=1.7.0"><link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.88.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/new-game-button.css?v=0.26.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/game-toolbar.css?v=0.25.1">
   <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.57.1">
+  <link rel="stylesheet" href="vendor/games-chest-ui/level-slider.css?v=0.95.0">
   <script defer src="vendor/games-chest-ui/shared-footer.js"></script>
   <script defer src="vendor/games-chest-ui/shared-victory.js"></script>
   <script defer src="vendor/games-chest-ui/games-chest-menu.js?v=0.63.0" data-game="358"></script>
@@ -32,15 +33,16 @@
   <script defer src="vendor/games-chest-ui/new-game-button.js?v=0.9.0"></script>
   <script defer src="vendor/games-chest-ui/game-toolbar.js?v=0.12.1"></script>
   <script defer src="vendor/games-chest-ui/new-game-dialog.js?v=0.40.0"></script>
-  <link rel="stylesheet" href="vendor/games-chest-ui/playing-card.css?v=0.88.0">
-  <link rel="stylesheet" href="vendor/games-chest-ui/card-hand.css?v=0.88.0">
+  <script defer src="vendor/games-chest-ui/level-slider.js?v=0.95.0"></script>
+  <link rel="stylesheet" href="vendor/games-chest-ui/playing-card.css?v=0.95.0">
+  <link rel="stylesheet" href="vendor/games-chest-ui/card-hand.css?v=0.95.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/card-trick.css?v=0.89.0">
   <link rel="stylesheet" href="vendor/games-chest-ui/card-reveal.css?v=0.89.0">
-  <script defer src="vendor/games-chest-ui/playing-card.js?v=0.85.0"></script>
+  <script defer src="vendor/games-chest-ui/playing-card.js?v=0.95.0"></script>
   <script defer src="vendor/games-chest-ui/card-hand.js?v=0.84.4"></script>
   <script defer src="vendor/games-chest-ui/card-trick.js?v=0.84.0"></script>
   <script defer src="vendor/games-chest-ui/card-reveal.js?v=0.89.0"></script>
-  <script type="module" src="app.js?v=1.6.1"></script>
+  <script type="module" src="app.js?v=1.7.0"></script>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="358.games-chest.com,walczynskir.github.io" data-tag="358" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 <script defer src="vendor/games-chest-ui/shared-welcome.js?v=0.65.1"></script>
 <script defer src="welcome-content.js"></script>
@@ -51,7 +53,7 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/dialog-buttons.css?v=0.25.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-panel.css?v=0.13.10">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-prompt.css?v=0.81.0">
-<link rel="stylesheet" href="vendor/games-chest-ui/card-table.css?v=0.88.0">
+<link rel="stylesheet" href="vendor/games-chest-ui/card-table.css?v=0.95.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-header.css?v=0.50.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-welcome.css?v=0.65.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/scorecard.css?v=0.79.1">
@@ -138,12 +140,7 @@
             <label><input type="radio" name="variant" value="358" checked><bdi class="gc-new-game-dialog__option" dir="ltr">3–5–8</bdi></label>
             <label><input type="radio" name="variant" value="952"><bdi class="gc-new-game-dialog__option" dir="ltr">9–5–2</bdi></label>
           </fieldset>
-          <fieldset id="match-difficulty">
-            <legend data-copy="difficulty"></legend>
-            <label><input type="radio" name="difficulty" value="easy"><span class="gc-new-game-dialog__option" data-copy="easy"></span></label>
-            <label><input type="radio" name="difficulty" value="medium" checked><span class="gc-new-game-dialog__option" data-copy="medium"></span></label>
-            <label><input type="radio" name="difficulty" value="hard"><span class="gc-new-game-dialog__option" data-copy="hard"></span></label>
-          </fieldset>
+          <div id="match-difficulty"></div>
         </div>
         <p id="new-match-error" role="alert" hidden></p>
       </div>
@@ -237,7 +234,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.6.1</span>
+    <span id="footer-version" translate="no">v1.7.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
