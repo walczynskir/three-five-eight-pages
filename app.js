@@ -1,4 +1,4 @@
-import { bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=0.95.0';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=0.99.0';
 import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=0.88.0';
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, normalizeDifficulty, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.17.0';
 import { languages, translate } from './locale.js?v=1.6.1';
@@ -628,12 +628,14 @@ $('trick-history-enabled').onchange = ({ target }) => updateSetting('trickHistor
 $('lock-avatar-editing').onchange = ({ target }) => updateSetting('avatarEditingLocked', target.checked);
 undoButtons.undo.onclick = () => restore('undo');
 undoButtons.redo.onclick = () => restore('redo');
-$('fullscreen').onclick = () => {
-  const fullscreen = document.body.classList.toggle('focus-game');
-  document.body.toggleAttribute('data-gc-page-fullscreen', fullscreen);
-  window.scrollTo(0, 0);
-  renderFullscreen();
-};
+bindGamePageFullscreen(document.body, {
+  useNative: () => false,
+  onChange(active) {
+    document.body.classList.toggle('focus-game', active);
+    window.scrollTo(0, 0);
+    renderFullscreen();
+  },
+});
 $('table-action').onpointerdown = () => { tablePress = game; };
 $('table-action').onpointercancel = () => { tablePress = null; };
 $('table-action').onclick = event => {
