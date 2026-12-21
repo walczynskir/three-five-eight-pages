@@ -2,11 +2,11 @@ import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-
 import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=0.88.0';
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, normalizeDifficulty, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.17.0';
 import { languages, translate } from './locale.js?v=1.6.1';
-import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressBreakdown, progressCounts, readProfileResults, validResults, writeProfileResults } from './profile.js?v=1.10.0';
-import { bindBackup } from './backup-ui.js?v=1.10.0';
+import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressBreakdown, progressCounts, readProfileResults, validResults, writeProfileResults } from './profile.js?v=1.11.0';
+import { bindBackup } from './backup-ui.js?v=1.11.0';
 import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
-import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.107.0';
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.106.0';
+import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.108.0';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.108.0';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.106.0';
@@ -45,6 +45,7 @@ function createMatch(variant = defaultVariant, difficulty = prefs.difficulty) {
 
 const storedProfile = load(profileKey, {});
 let prefs = { ...defaultPrefs, ...(storedProfile.prefs ?? load(prefsKey, {})) };
+delete prefs.avatarEditingLocked;
 if (!languages.includes(prefs.language)) prefs.language = defaultPrefs.language;
 if (!Object.hasOwn(speeds, prefs.speed)) prefs.speed = defaultPrefs.speed;
 if (prefs.handLayout !== 'rows') prefs.handLayout = defaultPrefs.handLayout;
@@ -183,14 +184,10 @@ function openNewMatch(opener, chooseOptions = false) {
 const avatars = createAvatarEditor({
   storageKey: 'games-chest-358.avatars.v1', playerName: name, defaultName,
   language: () => prefs.language, translate: t, getName: player => prefs.names[player] ?? '',
-  editing: {
-    isLocked: () => prefs.avatarEditingLocked,
-    save(player, { name, locked }) {
-      const names = prefs.names.slice();
-      names[player] = name;
-      return changePrefs({ names, avatarEditingLocked: locked });
-    },
-    focusWhenLocked: '#lock-avatar-editing'
+  saveName(player, name) {
+    const names = prefs.names.slice();
+    names[player] = name;
+    return changePrefs({ names });
   },
   onOpen: () => clearTimeout(timer), onSave: render, onClose: schedule,
 });
@@ -655,8 +652,7 @@ const settingsButton = $('settings-button');
 const settingsDialog = $('settings');
 const seatSettings = mountSeatSettings($('settings'), {
   table: document.querySelector('.gc-card-panel > .gc-card-table'), editor: avatars, avatarEditingText,
-  onVisible: value => updateSetting('showAvatars', value),
-  onLocked: value => updateSetting('avatarEditingLocked', value)
+  onVisible: value => updateSetting('showAvatars', value)
 });
 const cardSettings = mountCardSettings($('settings'), {
   onLayout: value => updateSetting('handLayout', value),
