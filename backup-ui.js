@@ -1,5 +1,5 @@
 import { themeRewards } from './themes.js?v=0.12.4';
-import { backupSchema, difficultyBackupSchema, earnedThemes, legacyBackupSchema, mergeResults, previousBackupSchema, progressCounts } from './profile.js?v=1.5.0';
+import { backupSchema, layoutBackupSchema, difficultyBackupSchema, earnedThemes, legacyBackupSchema, mergeResults, previousBackupSchema, progressCounts } from './profile.js?v=1.10.0';
 
 export function bindBackup({ settings, controls, getPrefs, getProgress, getUnlocked, saveProfile, themes, t, render }) {
   const $ = id => document.getElementById(id);
@@ -28,7 +28,7 @@ export function bindBackup({ settings, controls, getPrefs, getProgress, getUnloc
   }
 
   function readBackup(contents) {
-    for (const schema of [backupSchema, difficultyBackupSchema, previousBackupSchema, legacyBackupSchema]) {
+    for (const schema of [backupSchema, layoutBackupSchema, difficultyBackupSchema, previousBackupSchema, legacyBackupSchema]) {
       try {
         const parsed = GamesChestBackup.parse(contents, schema);
         parsed.preferences = { ...getPrefs(), ...parsed.preferences };

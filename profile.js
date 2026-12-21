@@ -24,7 +24,7 @@ function validResult(result) {
 export const profileKey = 'games-chest-358.profile.v1';
 export const defaultPrefs = {
   language: 'pl', theme: 'classic', large: false, contrast: false, speed: 'normal', handLayout: 'fan', difficulty: 'medium',
-  undoRedo: false, trickHistory: false, avatarEditingLocked: false, names: ['', '', '']
+  undoRedo: false, trickHistory: false, showAvatars: true, avatarEditingLocked: false, names: ['', '', '']
 };
 
 export function validResults(value) {
@@ -67,9 +67,14 @@ export const difficultyBackupSchema = {
   options: { ...previousBackupSchema.options, difficulty: value => computerDifficulties.includes(value) }
 };
 
-export const backupSchema = {
+export const layoutBackupSchema = {
   ...difficultyBackupSchema,
   options: { ...difficultyBackupSchema.options, handLayout: value => ['fan', 'rows'].includes(value) }
+};
+
+export const backupSchema = {
+  ...layoutBackupSchema,
+  options: { ...layoutBackupSchema.options, showAvatars: boolean }
 };
 
 export function mergeResults(local, imported) {

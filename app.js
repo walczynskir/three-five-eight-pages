@@ -2,10 +2,10 @@ import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-
 import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=0.88.0';
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, normalizeDifficulty, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.17.0';
 import { languages, translate } from './locale.js?v=1.6.1';
-import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressBreakdown, progressCounts, readProfileResults, validResults, writeProfileResults } from './profile.js?v=1.5.0';
-import { bindBackup } from './backup-ui.js?v=1.5.0';
+import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressBreakdown, progressCounts, readProfileResults, validResults, writeProfileResults } from './profile.js?v=1.10.0';
+import { bindBackup } from './backup-ui.js?v=1.10.0';
 import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
-import { mountCardSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.106.0';
+import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.107.0';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.106.0';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
@@ -190,7 +190,7 @@ const avatars = createAvatarEditor({
       names[player] = name;
       return changePrefs({ names, avatarEditingLocked: locked });
     },
-    focusWhenLocked: '#settings-button:not([data-gc-folded]), #gc-toolbar-more'
+    focusWhenLocked: '#lock-avatar-editing'
   },
   onOpen: () => clearTimeout(timer), onSave: render, onClose: schedule,
 });
@@ -266,12 +266,11 @@ function revealGroups() {
 }
 
 function renderSeats() {
-  const focusedAvatar = document.activeElement?.closest('#seats .player-avatar-button');
   $('seats').replaceChildren(...[0, 1, 2].map(player => {
     const seat = createCardTableSeat({
       place: ['south', 'west', 'east'][player],
       cards: player ? Math.ceil(game.hands[player].length / 2) : 0,
-      avatar: avatars.avatar(player), name: name(player),
+      avatar: avatars.thumbnail(player), name: name(player),
       value: `${game.leads[player]} / ${game.targets[player]}`,
       valueLabel: `${t('tricks')} ${game.leads[player]} · ${t('target')} ${game.targets[player]}`,
       active: game.turn === player && ['play', 'collect', 'trade', 'trade-return', 'trump', 'discard'].includes(game.phase)
@@ -280,7 +279,6 @@ function renderSeats() {
     seat.dataset.player = player;
     return seat;
   }));
-  if (focusedAvatar) $(focusedAvatar.id)?.focus({ preventScroll: true });
 }
 
 function renderTrick() {
@@ -576,9 +574,7 @@ function render() {
   updateThemeTrigger(themeName(prefs.theme), t('theme'));
   $('large').checked = prefs.large;
   $('trick-history-enabled').checked = prefs.trickHistory;
-  $('lock-avatar-editing').checked = prefs.avatarEditingLocked === true;
-  $('lock-avatar-editing-label').textContent = avatarEditingText('label', prefs.language);
-  $('lock-avatar-editing-note').textContent = avatarEditingText('detail', prefs.language);
+  seatSettings.render(prefs, [0, 1, 2]);
   renderUndoButtons(undoButtons, undoHistory, prefs.undoRedo, game.phase === 'finished');
   $('contrast').setAttribute('aria-pressed', String(prefs.contrast));
   renderFullscreen();
@@ -626,7 +622,6 @@ function updateSetting(key, value) {
   render();
 }
 $('trick-history-enabled').onchange = ({ target }) => updateSetting('trickHistory', target.checked);
-$('lock-avatar-editing').onchange = ({ target }) => updateSetting('avatarEditingLocked', target.checked);
 undoButtons.undo.onclick = () => restore('undo');
 undoButtons.redo.onclick = () => restore('redo');
 bindGamePageFullscreen(document.body, {
@@ -658,6 +653,11 @@ newMatchForm.addEventListener('submit', event => {
 });
 const settingsButton = $('settings-button');
 const settingsDialog = $('settings');
+const seatSettings = mountSeatSettings($('settings'), {
+  table: document.querySelector('.gc-card-panel > .gc-card-table'), editor: avatars, avatarEditingText,
+  onVisible: value => updateSetting('showAvatars', value),
+  onLocked: value => updateSetting('avatarEditingLocked', value)
+});
 const cardSettings = mountCardSettings($('settings'), {
   onLayout: value => updateSetting('handLayout', value),
   onPace: value => updateSetting('speed', value)
