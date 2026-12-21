@@ -44,6 +44,15 @@ button:disabled { opacity: .58; cursor: default; }
 #dealer, #trick-index { font-size: .9em; overflow-wrap: anywhere; }
 #dealer { grid-column: 1; }
 #trick-index { text-align: end; }
+/* The four discards leave play at the far edge of the felt. */
+#discard-target {
+  position: absolute;
+  inset-block-start: 5%;
+  inset-inline-end: 8%;
+  inline-size: 15px;
+  block-size: 22px;
+  pointer-events: none;
+}
 .theme-preview .table, .theme-preview .felt { display: grid; place-items: center; }
 .actions [data-short-trade-label] { max-inline-size: 100%; min-inline-size: 0; white-space: nowrap; overflow: hidden; }
 summary { font-weight: 700; }

@@ -57,7 +57,8 @@ let unlockedThemes = earnedThemes(progress, storedProfile.unlockedThemes ?? [pre
 const themeAvailable = id => themes.includes(id) && (!Object.hasOwn(themeRewards, id) || unlockedThemes.includes(id));
 const themeName = id => GamesChestThemeGallery.catalogue.name(
   ({ herbal: 'sage', 'night-sky': 'navy' })[id] ?? id, prefs.language);
-const { undoHistory: savedHistory, ...savedMatch } = load(matchKey, null) ?? createMatch();
+const storedMatch = load(matchKey, null);
+const { undoHistory: savedHistory, ...savedMatch } = storedMatch ?? createMatch();
 let match = { ...savedMatch, difficulty: normalizeDifficulty(savedMatch.difficulty) };
 let game = match.game;
 const undoHistory = createUndoHistory(savedHistory);
@@ -80,7 +81,7 @@ const updateNewGame = GamesChestNewGame.mount(newGameControls, {
 });
 const refreshToolbar = GamesChestToolbar.mount(toolbar);
 let timer;
-let animatedCard;
+let pendingMotion;
 let tablePress;
 const t = key => undoRedoText(key, prefs.language) ?? translate(key, prefs.language);
 const defaultName = index => t(['you', 'west', 'east'][index]);
@@ -157,8 +158,9 @@ function newMatch(variant, difficulty) {
   historyPanel.reset();
   $('trick-history-list').replaceChildren();
   $('trick-history-empty').hidden = false;
-  render();
+  clearTimeout(timer);
   window.scrollTo(0, 0);
+  renderChange(null, 'deal');
   return true;
 }
 
@@ -196,16 +198,87 @@ document.addEventListener('gc-welcome-open', () => clearTimeout(timer));
 document.addEventListener('gc-welcome-close', schedule);
 function schedule() {
   clearTimeout(timer);
-  if (game.turn === 0 || !['trade', 'trump', 'discard', 'play'].includes(game.phase) || document.querySelector('dialog[open]')) return;
+  if (pendingMotion || game.turn === 0 || !['trade', 'trump', 'discard', 'play'].includes(game.phase) || document.querySelector('dialog[open]')) return;
   const position = game;
   timer = setTimeout(() => {
     if (game === position && !document.querySelector('dialog[open]')) act(computerAction(position, match.difficulty), false);
   }, speeds[prefs.speed] ?? speeds.normal);
 }
 
+const motion = GamesChestCardMotion.mount(document.querySelector('.gc-card-panel'));
+const playerSeat = player => $('seats').querySelector(`[data-player="${player}"]`);
+
+// Only one location per card. A reveal takes precedence over the highlighted
+// copy in a hand until the player accepts the exchange or the kitty.
+function shownCards(state) {
+  if (state.phase === 'trade-return') return pendingTradeReturn(state).offered;
+  if (state.phase === 'trade-summary' || state.phase === 'kitty-summary') {
+    return state.notices[0].flatMap(notice => notice.received ?? notice.cards);
+  }
+  return [];
+}
+
+function cardZones(state) {
+  const zones = [];
+  const shown = shownCards(state);
+  const backs = player => playerSeat(player).querySelectorAll('.gc-card-table__back');
+  for (let i = 1; i <= 3; i++) {
+    const player = (state.dealer + i) % 3;
+    const hand = state.hands[player];
+    const cards = hand.filter(card => !shown.includes(card));
+    zones.push({
+      id: 'hand-' + player, cards, back: player !== 0,
+      nodes() {
+        if (player) return backs(player);
+        const faces = $('hand').querySelectorAll('.gc-pc-hand');
+        return cards.map(card => faces[hand.indexOf(card)]);
+      }
+    });
+  }
+  // With two simultaneous offers the first selection is already out of
+  // the sender's hand. Keep it covered until both offers are confirmed.
+  for (const offer of state.offers) {
+    const player = offer.to || offer.from;
+    zones.push({
+      id: 'hand-' + player, cards: offer.cards.filter(card => !shown.includes(card)),
+      back: true, stack: true, nodes: () => backs(player)
+    });
+  }
+  const revealed = () => $('notices').querySelectorAll('.gc-playing-card');
+  if (shown.length) zones.push({ id: 'reveal', cards: shown, nodes: revealed });
+  else if (state.kitty.length) zones.push({ id: 'kitty', cards: state.kitty, back: true, nodes: revealed });
+  zones.push({ id: 'discard', cards: state.buried, back: true, stack: true, nodes: () => [$('discard-target')] });
+  zones.push({ id: 'table', cards: state.trick.map(play => play.card), nodes: () => $('trick').children });
+  state.tricks.forEach(({ winner, cards }, index) => zones.push({
+    id: 'trick-' + index, cards: cards.map(play => play.card), back: true, stack: true,
+    nodes: () => playerSeat(winner).querySelectorAll('.gc-player-value')
+  }));
+  return zones;
+}
+
+function renderChange(previous, mode) {
+  const position = game;
+  const deal = mode === 'deal' || (mode === 'redo' && previous.round < game.round);
+  // Undo across a shuffle restores the old round without matching unrelated hands.
+  if (!deal && previous.round !== game.round) return render();
+  const finished = motion.transition(deal ? [] : cardZones(previous), cardZones(game), paint, {
+    mode: deal ? 'deal' : mode,
+    dealer: deal ? () => playerSeat(position.dealer).querySelector('.gc-player-seat__player') : null
+  });
+  pendingMotion = finished;
+  // A tap on the last card in flight must not also collect the trick.
+  $('table-action').disabled = position.phase === 'collect';
+  finished.finally(() => {
+    if (pendingMotion !== finished) return;
+    pendingMotion = null;
+    $('table-action').disabled = false;
+    schedule();
+  });
+}
+
 function act(action, human = true) {
   clearTimeout(timer);
-  animatedCard = action.type === 'play' ? action.card : undefined;
+  const previous = game;
   const next = applyAction(game, action);
   if (human) undoHistory.remember(game);
   game = next;
@@ -215,7 +288,8 @@ function act(action, human = true) {
   checkSaved(saved && scored);
   selection.clear();
   if (action.type === 'next' && historyPanel.active === 'score') historyPanel.select(undefined);
-  render();
+  const mode = { next: 'deal', collect: 'collect' }[action.type] ?? 'move';
+  renderChange(previous, mode);
   if (human && ['trade-summary', 'kitty-summary'].includes(game.phase)) {
     $('table-action').focus({ preventScroll: true });
   }
@@ -226,13 +300,13 @@ function restore(direction) {
   const next = undoHistory[direction](game);
   if (!next) return;
   clearTimeout(timer);
-  animatedCard = undefined;
+  const previous = game;
   tablePress = null;
   game = next;
   match = { ...match, game };
   selection.clear();
   checkSaved(saveMatch());
-  render();
+  renderChange(previous, direction);
 }
 
 function describeCard(card) {
@@ -252,7 +326,7 @@ function tradeNotice(other, received, sent, returning = false) {
 function revealGroups() {
   const pending = pendingTradeReturn(game);
   if (pending) return [tradeNotice(pending.from, pending.offered, pending.returned, true)];
-  if (!pauses.includes(game.phase)) return [];
+  if (!pauses.includes(game.phase)) return game.kitty.length ? [{ count: game.kitty.length }] : [];
   return game.notices[0].map(notice => {
     if (notice.kind === 'trade') return tradeNotice(notice.other, notice.received, notice.sent);
     return {
@@ -285,10 +359,8 @@ function renderTrick() {
   GamesChestCardTrick.render($('trick'), game.trick.map(({ player, card }) => ({
     place: ['south', 'west', 'east'][player],
     card: { ...describeCard(card), label: `${name(player)} · ${label(card)}` },
-    winner: game.phase === 'collect' && game.turn === player,
-    arriving: animatedCard === card
+    winner: game.phase === 'collect' && game.turn === player
   })), { seats: 3 });
-  animatedCard = undefined;
 }
 
 function fitTradeLabel() {
@@ -547,6 +619,14 @@ function renderFullscreen() {
 }
 
 function render() {
+  motion.cancel();
+  pendingMotion = null;
+  $('table-action').disabled = false;
+  paint();
+  schedule();
+}
+
+function paint() {
   root.lang = prefs.language;
   root.dir = prefs.language === 'ar' ? 'rtl' : 'ltr';
   applyTheme(root, prefs.theme, prefs.contrast);
@@ -583,7 +663,6 @@ function render() {
   renderBackup();
   renderTrickHistory();
   window.GameVictory?.(game.phase === 'finished' && game.winner === 0, t('youWinMatch'), document.querySelector('.felt'));
-  schedule();
 }
 
 function chooseTheme(id) {
@@ -624,12 +703,13 @@ undoButtons.redo.onclick = () => restore('redo');
 bindGamePageFullscreen(document.body, {
   useNative: () => false,
   onChange(active) {
+    motion.cancel();
     document.body.classList.toggle('focus-game', active);
     window.scrollTo(0, 0);
     renderFullscreen();
   },
 });
-$('table-action').onpointerdown = () => { tablePress = game; };
+$('table-action').onpointerdown = event => { tablePress = event.currentTarget.disabled ? null : game; };
 $('table-action').onpointercancel = () => { tablePress = null; };
 $('table-action').onclick = event => {
   const currentPress = tablePress === game;
@@ -695,4 +775,5 @@ const savedDetailsKnown = savedMatch.difficulty === match.difficulty &&
   [defaultVariant, canadianVariant].includes(game.variant);
 const scored = game.phase !== 'finished' || record(game.winner === 0 ? 'win' : 'loss', savedDetailsKnown);
 checkSaved(saved && scored);
-render();
+if (storedMatch) render();
+else renderChange(null, 'deal');
