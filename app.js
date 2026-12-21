@@ -5,11 +5,11 @@ import { languages, translate } from './locale.js?v=1.6.1';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressBreakdown, progressCounts, readProfileResults, validResults, writeProfileResults } from './profile.js?v=1.5.0';
 import { bindBackup } from './backup-ui.js?v=1.5.0';
 import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.1';
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
+import { mountCardSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.106.0';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.106.0';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.78.2';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.106.0';
 import { createTrumpPicker } from './vendor/games-chest-ui/trump-picker.js?v=0.39.0';
 
 bindGamePageOrientation(document.body);
@@ -46,6 +46,7 @@ function createMatch(variant = defaultVariant, difficulty = prefs.difficulty) {
 const storedProfile = load(profileKey, {});
 let prefs = { ...defaultPrefs, ...(storedProfile.prefs ?? load(prefsKey, {})) };
 if (!languages.includes(prefs.language)) prefs.language = defaultPrefs.language;
+if (!Object.hasOwn(speeds, prefs.speed)) prefs.speed = defaultPrefs.speed;
 if (prefs.handLayout !== 'rows') prefs.handLayout = defaultPrefs.handLayout;
 if (!themes.includes(prefs.theme)) prefs.theme = defaultPrefs.theme;
 prefs.difficulty = normalizeDifficulty(prefs.difficulty);
@@ -561,6 +562,10 @@ function render() {
   $('rules-source').hash = ruleSuffix;
   for (const element of document.querySelectorAll('[data-label]')) element.setAttribute('aria-label', t(element.dataset.label));
   $('toolbar-settings-label').textContent = settings.render(prefs.language);
+  cardSettings.render({
+    language: prefs.language, handLayout: prefs.handLayout, pace: prefs.speed,
+    handHelp: t('handLayoutDetail')
+  });
   updateNewGame({
     label: t('new'),
     startLabel: `${t('new')} (${[...currentVariant()].join('–')} · ${t(prefs.difficulty)})`,
@@ -569,8 +574,6 @@ function render() {
   });
   $('language').value = prefs.language;
   updateThemeTrigger(themeName(prefs.theme), t('theme'));
-  $('hand-layout').value = prefs.handLayout;
-  $('speed').value = prefs.speed;
   $('large').checked = prefs.large;
   $('trick-history-enabled').checked = prefs.trickHistory;
   $('lock-avatar-editing').checked = prefs.avatarEditingLocked === true;
@@ -622,8 +625,6 @@ function updateSetting(key, value) {
   settings.showSaveResult(saveProfile({ ...prefs, [key]: value }));
   render();
 }
-$('hand-layout').onchange = ({ target }) => updateSetting('handLayout', target.value);
-$('speed').onchange = ({ target }) => updateSetting('speed', target.value);
 $('trick-history-enabled').onchange = ({ target }) => updateSetting('trickHistory', target.checked);
 $('lock-avatar-editing').onchange = ({ target }) => updateSetting('avatarEditingLocked', target.checked);
 undoButtons.undo.onclick = () => restore('undo');
@@ -657,6 +658,10 @@ newMatchForm.addEventListener('submit', event => {
 });
 const settingsButton = $('settings-button');
 const settingsDialog = $('settings');
+const cardSettings = mountCardSettings($('settings'), {
+  onLayout: value => updateSetting('handLayout', value),
+  onPace: value => updateSetting('speed', value)
+});
 const settings = mountSettingsDialog(settingsDialog, {
   opener: settingsButton,
   sharedWindow: true,
