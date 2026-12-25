@@ -1,16 +1,16 @@
-import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.22.0-f903801fd7fa';
-import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.22.0-f903801fd7fa';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.23.0-ba5bb0c3d61c';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.23.0-ba5bb0c3d61c';
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, normalizeDifficulty, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.17.0';
 import { languages, translate } from './locale.js?v=1.13.1';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressBreakdown, progressCounts, readProfileResults, validResults, writeProfileResults } from './profile.js?v=1.11.0';
 import { bindBackup } from './backup-ui.js?v=1.11.0';
 import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
-import { bindSettingsInfo, mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.22.0-f903801fd7fa';
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.22.0-f903801fd7fa';
+import { bindSettingsInfo, mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.23.0-ba5bb0c3d61c';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.23.0-ba5bb0c3d61c';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js?v=1.13.1';
-import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.22.0-f903801fd7fa';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.22.0-f903801fd7fa';
-import { createTrumpPicker } from './vendor/games-chest-ui/trump-picker.js?v=1.22.0-f903801fd7fa';
+import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.23.0-ba5bb0c3d61c';
+import { createTrickHistoryCards, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.23.0-ba5bb0c3d61c';
+import { createTrumpPicker } from './vendor/games-chest-ui/trump-picker.js?v=1.23.0-ba5bb0c3d61c';
 
 bindGamePageOrientation(document.body);
 
@@ -543,16 +543,10 @@ function historyTricks(round, tricks) {
     const heading = node('p', `${t('trick')} ${numbers.format(index + 1)} · `);
     if (trick.winner === 0) heading.append(t('youWinTrick'));
     else heading.append(`${t('trickWinner')} `, node('bdi', name(trick.winner)));
-    const cards = node('ul', null, 'history-cards');
-    for (const { player, card } of trick.cards.slice().sort((a, b) => a.player - b.player)) {
-      const item = node('li', null, player === trick.winner ? 'took-trick' : '');
-      const face = GamesChestPlayingCard.face({
-        ...describeCard(card), state: player === trick.winner ? 'winner' : undefined
-      }, 'mini');
-      item.append(node('bdi', name(player)), face);
-      cards.append(item);
-    }
-    row.append(heading, cards);
+    const plays = trick.cards.map(({ player, card }) => ({
+      player, name: name(player), card: describeCard(card)
+    }));
+    row.append(heading, createTrickHistoryCards(plays, trick.winner));
     list.append(row);
   }
   return list;

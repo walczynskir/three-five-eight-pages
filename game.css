@@ -58,13 +58,9 @@ button:disabled { opacity: .58; cursor: default; }
 summary { font-weight: 700; }
 #trick-history-list > details, .history-tricks > li { padding-block: 6px; border-block-start: 1px solid var(--line); }
 #trick-history-list > details { margin-block-start: 6px; }
-.history-tricks, .history-cards { list-style: none; margin: 0; padding: 0; }
+.history-tricks { list-style: none; margin: 0; padding: 0; }
 .history-tricks { margin-block-start: 6px; }
 .history-tricks p { margin: 0 0 4px; font-size: .85em; }
-.history-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-.history-cards li { display: grid; justify-items: center; gap: 3px; min-inline-size: 0; text-align: center; font-size: .8em; }
-.history-cards bdi { max-inline-size: 100%; overflow-wrap: anywhere; }
-.history-cards .took-trick { font-weight: 750; }
 .progress-metrics { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .progress-metrics dd { margin: 0; font-weight: 700; }
 #scores, #progress-by-variant { --gc-scorecard-category-width: 33%; }
