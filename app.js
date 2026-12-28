@@ -1,16 +1,16 @@
-import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.35.0-2e72a23fcfcb';
-import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.35.0-2e72a23fcfcb';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.37.0-abdfc60cf85a';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.37.0-abdfc60cf85a';
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, normalizeDifficulty, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.17.0';
 import { languages, translate } from './locale.js?v=1.13.1';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressBreakdown, progressCounts, readProfileResults, validResults, writeProfileResults } from './profile.js?v=1.11.0';
 import { bindBackup } from './backup-ui.js?v=1.11.0';
 import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
-import { bindSettingsInfo, mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.35.0-2e72a23fcfcb';
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.35.0-2e72a23fcfcb';
+import { bindSettingsInfo, mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.37.0-abdfc60cf85a';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.37.0-abdfc60cf85a';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js?v=1.13.1';
-import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.35.0-2e72a23fcfcb';
-import { createTrickHistoryCards, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.35.0-2e72a23fcfcb';
-import { createTrumpPicker } from './vendor/games-chest-ui/trump-picker.js?v=1.35.0-2e72a23fcfcb';
+import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.37.0-abdfc60cf85a';
+import { createTrickHistoryCards, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.37.0-abdfc60cf85a';
+import { createTrumpPicker } from './vendor/games-chest-ui/trump-picker.js?v=1.37.0-abdfc60cf85a';
 
 bindGamePageOrientation(document.body);
 
