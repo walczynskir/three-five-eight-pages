@@ -1,16 +1,16 @@
-import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.38.0-8b713c00dcc4';
-import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.38.0-8b713c00dcc4';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.47.0-f63d7ffc3d5a';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.47.0-f63d7ffc3d5a';
 import { activeTrade, applyAction, canadianVariant, computerAction, defaultVariant, legalCards, normalizeDifficulty, pendingTradeReturn, startMatch, suitOf } from './engine.js?v=0.17.0';
 import { languages, translate } from './locale.js?v=1.13.1';
 import { defaultPrefs, earnedThemes, mergeResults, profileKey, progressBreakdown, progressCounts, readProfileResults, validResults, writeProfileResults } from './profile.js?v=1.11.0';
 import { bindBackup } from './backup-ui.js?v=1.11.0';
 import { applyTheme, featuredThemes, themeRewards, themes } from './themes.js?v=0.12.4';
-import { bindSettingsInfo, mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.38.0-8b713c00dcc4';
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.38.0-8b713c00dcc4';
+import { bindSettingsInfo, mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.47.0-f63d7ffc3d5a';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.47.0-f63d7ffc3d5a';
 import { createUndoHistory, renderUndoButtons, undoRedoText } from './shared-undo-redo.js?v=1.13.1';
-import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.38.0-8b713c00dcc4';
-import { createTrickHistoryCards, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.38.0-8b713c00dcc4';
-import { createTrumpPicker } from './vendor/games-chest-ui/trump-picker.js?v=1.38.0-8b713c00dcc4';
+import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.47.0-f63d7ffc3d5a';
+import { createTrickHistoryCards, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.47.0-f63d7ffc3d5a';
+import { createTrumpPicker } from './vendor/games-chest-ui/trump-picker.js?v=1.47.0-f63d7ffc3d5a';
 
 bindGamePageOrientation(document.body);
 
@@ -286,6 +286,7 @@ function act(action, human = true) {
   game = next;
   match = { ...match, game, started: true };
   const saved = saveMatch();
+  if (game.phase === 'finished') window.GamesChestCoins?.submit(match.id,{result:'natural',won:game.winner===0});
   const scored = game.phase !== 'finished' || record(game.winner === 0 ? 'win' : 'loss');
   checkSaved(saved && scored);
   selection.clear();
@@ -773,3 +774,10 @@ const scored = game.phase !== 'finished' || record(game.winner === 0 ? 'win' : '
 checkSaved(saved && scored);
 if (storedMatch) render();
 else renderChange(null, 'deal');
+
+window.GamesChestCoins?.configure({
+  sky:()=>({available:themeAvailable('starry-sky'),reward:{goal:themeRewards['starry-sky'].goal,count:progressCounts(progress).wins,description:t('wins')}}),
+  saved:()=>load(profileKey,{}).unlockedThemes?.includes('starry-sky'),
+  grant() { if (!themeAvailable('starry-sky')) { unlockedThemes.push('starry-sky'); saveProfile(); } },
+  use:()=>chooseTheme('starry-sky')
+});
